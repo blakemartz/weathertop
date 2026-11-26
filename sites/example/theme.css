@@ -1,0 +1,3 @@
+/* This site's colours, served as /branding/theme.css after the app's own stylesheet (ui/src/index.css). */
+:root, .dark { --brand: #7a3ff2; }
+:root { --chart-1: #7a3ff2; }

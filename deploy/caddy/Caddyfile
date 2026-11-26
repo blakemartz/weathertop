@@ -1,0 +1,33 @@
+# compose.yaml's `public` profile: HTTPS for WEATHERTOP_DOMAIN (a certificate from Let's Encrypt, renewed
+# automatically; the domain's DNS must point at this machine), per-client rate limits, and a body-size cap.
+# Everything goes to the UI server, which forwards the API's paths to the API.
+{
+	order rate_limit before reverse_proxy
+}
+
+{$WEATHERTOP_DOMAIN:localhost} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 4MB
+	}
+	# Per client address, per minute. A request over the limit gets 429 with Retry-After.
+	rate_limit {
+		zone estimates {
+			match {
+				method POST
+				path /v1/estimates
+			}
+			key {remote_host}
+			events {$WEATHERTOP_ESTIMATES_PER_MINUTE:20}
+			window 1m
+		}
+		zone requests {
+			key {remote_host}
+			events {$WEATHERTOP_REQUESTS_PER_MINUTE:600}
+			window 1m
+		}
+	}
+	reverse_proxy ui:8000
+	log
+}

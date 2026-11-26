@@ -1,0 +1,70 @@
+[
+ {
+  "sha": "1cabce7332082981a4b8d24f7e0acfb6fef85831",
+  "commit": {
+   "author": {
+    "name": "Sunbrye Ly",
+    "email": "56200261+sunbrye@users.noreply.github.com",
+    "date": "2026-08-21T20:54:56Z"
+   },
+   "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-08-21T20:54:56Z"
+   },
+   "message": "Update GPT-5.6 Sol pricing for new OpenAI list rates (#62884)"
+  },
+  "html_url": "https://github.com/github/docs/commit/1cabce7332082981a4b8d24f7e0acfb6fef85831"
+ },
+ {
+  "sha": "d0e8a483ac3ba90b56079724e684fb30a5e9e564",
+  "commit": {
+   "author": {
+    "name": "Sunbrye Ly",
+    "email": "56200261+sunbrye@users.noreply.github.com",
+    "date": "2026-08-20T23:21:14Z"
+   },
+   "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-08-20T23:21:14Z"
+   },
+   "message": "Apply GPT-5.6 Sol 50% promotional pricing (#62870)"
+  },
+  "html_url": "https://github.com/github/docs/commit/d0e8a483ac3ba90b56079724e684fb30a5e9e564"
+ },
+ {
+  "sha": "ca521508ca420ea5fff1c52a927fd0f6ee5aff65",
+  "commit": {
+   "author": {
+    "name": "Sunbrye Ly",
+    "email": "56200261+sunbrye@users.noreply.github.com",
+    "date": "2026-07-09T18:28:52Z"
+   },
+   "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-07-09T18:28:52Z"
+   },
+   "message": "Tented model 0036: GPT-5.6 Sol, Terra, and Luna (#62199)"
+  },
+  "html_url": "https://github.com/github/docs/commit/ca521508ca420ea5fff1c52a927fd0f6ee5aff65"
+ },
+ {
+  "sha": "698d333cc376cc98720d10b1287f1cfa2380a7c2",
+  "commit": {
+   "author": {
+    "name": "Sophie",
+    "email": "29382425+sophietheking@users.noreply.github.com",
+    "date": "2026-04-27T15:32:18Z"
+   },
+   "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-04-27T15:32:18Z"
+   },
+   "message": "Feature branch for the token-based billing announcement (April 27) (#60724)"
+  },
+  "html_url": "https://github.com/github/docs/commit/698d333cc376cc98720d10b1287f1cfa2380a7c2"
+ }
+]

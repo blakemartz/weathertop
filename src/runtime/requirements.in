@@ -1,0 +1,10 @@
+# The service's runtime packages, installed in-cluster by deps.sh from requirements.lock (with hashes).
+# Keep in step with [project].dependencies in pyproject.toml; scripts/run.sh lock regenerates the lock.
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+httpx>=0.27,<1
+pydantic>=2.9,<3
+pyyaml>=6,<7
+# Storage: Postgres through psycopg 3 in-cluster, SQLite in the offline tests.
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4

@@ -1,0 +1,22 @@
+# The base every cluster gets: the namespace, the API, its Postgres (the store), and the UI, all from one image
+# (Dockerfile). It is complete apart from the database Secret weathertop-db (POSTGRES_PASSWORD,
+# WEATHERTOP_DATABASE_URL), which scripts/lib.sh db_secret generates once and keeps.
+#
+# Build on it from an overlay (overlays/kind, sites/example): set the images, add an Ingress, merge settings.
+# components/egress-ca adds a CA bundle for clusters behind a TLS-inspecting proxy.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - api.yaml
+  - postgres.yaml
+  - ui.yaml
+configMapGenerator:
+  # Settings (src/weathertop/settings.py). A change rolls the pod. An overlay adds to them with
+  # `behavior: merge` (sites/example/kustomization.yaml).
+  - name: weathertop-settings
+    namespace: weathertop
+    literals:
+      - WEATHERTOP_PROVIDERS=openai,anthropic,google,google-vertex,github-copilot,devin
+      - WEATHERTOP_REFRESH_SECONDS=3600
+      - WEATHERTOP_RETRY_SECONDS=60

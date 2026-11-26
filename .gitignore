@@ -1,0 +1,21 @@
+.env
+.run/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# The UI (ui/): packages and the build (scripts/run.sh ui-build)
+ui/node_modules/
+ui/dist/
+# Sites (scripts/deploy.sh): one real cluster's configuration each. Only the template is public; keep yours in
+# a private repository.
+sites/*
+!sites/example/
+sites/example/site.env
+# Private notes for Claude Code sessions (site-specific status, not for the public repository)
+CLAUDE.local.md
+# This checkout's own names that tracked files must not contain (tests/test_contract.py)
+.site-names
+# Database backups (compose.yaml, the backup service)
+backups/

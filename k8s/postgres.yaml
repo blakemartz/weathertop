@@ -1,0 +1,67 @@
+# The store: our own Postgres. The stock image (Alpine); an overlay or scripts/lib.sh render sets
+# where it comes from and pins its digest. One replica with a 1 Gi volume from the default storage class (an overlay
+# can name another; use block storage). The password is set when the volume
+# is first initialised (Secret weathertop-db, generated once by scripts/lib.sh db_secret and then kept);
+# changing it later needs a fresh volume.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: weathertop-postgres
+  namespace: weathertop
+spec:
+  serviceName: weathertop-postgres
+  replicas: 1
+  selector: {matchLabels: {app: weathertop-postgres}}
+  template:
+    metadata: {labels: {app: weathertop-postgres}}
+    spec:
+      automountServiceAccountToken: false
+      # 70: the postgres user of the Alpine image.
+      securityContext: {runAsUser: 70, runAsGroup: 70, runAsNonRoot: true, fsGroup: 70, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_USER, value: weathertop}
+            - {name: POSTGRES_DB, value: weathertop}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: weathertop-db, key: POSTGRES_PASSWORD}}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, weathertop, -d, weathertop, -h, 127.0.0.1]}
+            periodSeconds: 5
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            # Postgres 18 images keep their data under /var/lib/postgresql/<major>/docker.
+            - {name: data, mountPath: /var/lib/postgresql}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weathertop-postgres
+  namespace: weathertop
+spec:
+  selector: {app: weathertop-postgres}
+  ports: [{port: 5432, targetPort: 5432}]
+---
+# Only the API connects to it. Enforced by the cluster's network plugin (Kind's kindnet does).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: weathertop-postgres
+  namespace: weathertop
+spec:
+  podSelector: {matchLabels: {app: weathertop-postgres}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: weathertop-api}}}]
+      ports: [{port: 5432}]

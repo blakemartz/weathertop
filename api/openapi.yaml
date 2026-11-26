@@ -1,0 +1,1646 @@
+openapi: 3.1.0
+info:
+  title: Weathertop
+  summary: Current and historical AI provider rate cards, and the cost of usage.
+  description: 'Prices parsed from each provider''s own published sources (OpenAI, Anthropic, Google Gemini API, Google Vertex
+    AI incl. Claude on Vertex, GitHub Copilot, Devin), refreshed hourly. Every distinct result is stored with the documents
+    it came from, so the history of the providers'' own prices grows from the day each was first observed (`basis: observed`),
+    and GET /v1/changes lists what changed. History before that comes from genai-prices and is labelled (`basis: secondary`).
+    genai-prices and LiteLLM are cross-checked live (GET /v1/drift). Prices are decimal strings in USD.'
+  version: 0.1.0
+paths:
+  /v1/providers:
+    get:
+      tags:
+      - catalogue
+      summary: Providers and how many models each prices
+      operationId: list_providers_v1_providers_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderList'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/providers/{provider}/models:
+    get:
+      tags:
+      - catalogue
+      summary: A provider's priced models
+      operationId: list_models_v1_providers__provider__models_get
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Provider
+      - name: include_deprecated
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Include Deprecated
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+  /v1/dimensions:
+    get:
+      tags:
+      - catalogue
+      summary: Usage dimensions (billable units) and their units
+      operationId: list_dimensions_v1_dimensions_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DimensionList'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/rates:
+    get:
+      tags:
+      - rates
+      summary: Rate cards in effect on a date (default today)
+      operationId: get_rates_v1_rates_get
+      parameters:
+      - name: provider
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Limit to one provider.
+          title: Provider
+        description: Limit to one provider.
+      - name: model
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: A model id or any id it matches (needs `provider`).
+          title: Model
+        description: A model id or any id it matches (needs `provider`).
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 'UTC day, YYYY-MM-DD. Default: today.'
+          title: As Of
+        description: 'UTC day, YYYY-MM-DD. Default: today.'
+      - name: include_deprecated
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Include Deprecated
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardList'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+  /v1/providers/{provider}/models/{model}/history:
+    get:
+      tags:
+      - rates
+      summary: Every rate version of a model, oldest first (including scheduled ones)
+      operationId: get_history_v1_providers__provider__models__model__history_get
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Provider
+      - name: model
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+  /v1/estimates:
+    post:
+      tags:
+      - estimates
+      summary: Cost of usage records at the rates of their date
+      operationId: post_estimates_v1_estimates_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstimateRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstimateResponse'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/drift:
+    get:
+      tags:
+      - sources
+      summary: Where genai-prices and LiteLLM disagree with the providers' own prices
+      operationId: get_drift_v1_drift_get
+      parameters:
+      - name: provider
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftReportOut'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+  /v1/sources:
+    get:
+      tags:
+      - sources
+      summary: 'Each source: URL, last fetch, last error; and the store'
+      operationId: get_sources_v1_sources_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceList'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/changes:
+    get:
+      tags:
+      - changes
+      summary: 'What changed in the providers'' own sources: prices, models, schedules (oldest first)'
+      operationId: list_changes_v1_changes_get
+      parameters:
+      - name: after
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Only changes with a greater `id` (to read on).
+          title: After
+        description: Only changes with a greater `id` (to read on).
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: string
+            format: date
+          - type: 'null'
+          description: 'Only changes detected at or after this time (a date: its start, UTC).'
+          title: Since
+        description: 'Only changes detected at or after this time (a date: its start, UTC).'
+      - name: provider
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+      - name: model
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: A model id (needs `provider`).
+          title: Model
+        description: A model id (needs `provider`).
+      - name: kind
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              enum:
+              - model_added
+              - model_removed
+              - price_changed
+              - scheduled_added
+              - scheduled_removed
+              type: string
+          - type: 'null'
+          description: Only these kinds (repeatable).
+          title: Kind
+        description: Only these kinds (repeatable).
+      - name: before
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Only changes with a smaller `id` (to page back).
+          title: Before
+        description: Only changes with a smaller `id` (to page back).
+      - name: order
+        in: query
+        required: false
+        schema:
+          enum:
+          - asc
+          - desc
+          type: string
+          description: 'asc: oldest first (a feed to follow with `after`); desc: newest first.'
+          default: asc
+          title: Order
+        description: 'asc: oldest first (a feed to follow with `after`); desc: newest first.'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 100
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeList'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+  /v1/scheduled:
+    get:
+      tags:
+      - changes
+      summary: Prices the providers have announced for a later date, soonest first
+      operationId: list_scheduled_v1_scheduled_get
+      parameters:
+      - name: provider
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduledList'
+        '404':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/problem+json: {}
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+components:
+  schemas:
+    ChangeList:
+      properties:
+        changes:
+          items:
+            $ref: '#/components/schemas/ChangeOut'
+          type: array
+          title: Changes
+        next_after:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Next After
+          description: 'Oldest first (`order=asc`): more may follow, pass this as `after`. Null: that was all.'
+        next_before:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Next Before
+          description: 'Newest first (`order=desc`): older ones remain, pass this as `before`. Null: that was all.'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - changes
+      - next_after
+      - meta
+      title: ChangeList
+    ChangeOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+          description: Increasing; pass the last one seen as `after` to read on.
+        detected_at:
+          type: string
+          format: date-time
+          title: Detected At
+          description: When the source was first seen saying it.
+        source:
+          type: string
+          title: Source
+        provider:
+          type: string
+          title: Provider
+        kind:
+          type: string
+          enum:
+          - model_added
+          - model_removed
+          - price_changed
+          - scheduled_added
+          - scheduled_removed
+          title: Kind
+          description: model_added, model_removed, price_changed (the prices in effect on `effective_from`), scheduled_added
+            and scheduled_removed (a dated future price announced or withdrawn).
+        model:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model
+        effective_from:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Effective From
+          description: The day detected, or the date a scheduled price starts.
+        before:
+          anyOf:
+          - $ref: '#/components/schemas/PriceCard'
+          - type: 'null'
+          description: The model's prices on `effective_from` (standard and variants); null when added.
+        after:
+          anyOf:
+          - $ref: '#/components/schemas/PriceCard'
+          - type: 'null'
+          description: The same after the change; null when removed.
+      type: object
+      required:
+      - id
+      - detected_at
+      - source
+      - provider
+      - kind
+      - effective_from
+      - before
+      - after
+      title: ChangeOut
+    Dimension:
+      properties:
+        dimension:
+          type: string
+          title: Dimension
+        price_key:
+          type: string
+          title: Price Key
+        unit:
+          type: string
+          title: Unit
+        per:
+          type: integer
+          title: Per
+        dimensions:
+          additionalProperties:
+            type: string
+          type: object
+          title: Dimensions
+      type: object
+      required:
+      - dimension
+      - price_key
+      - unit
+      - per
+      - dimensions
+      title: Dimension
+    DimensionList:
+      properties:
+        dimensions:
+          items:
+            $ref: '#/components/schemas/Dimension'
+          type: array
+          title: Dimensions
+      type: object
+      required:
+      - dimensions
+      title: DimensionList
+    DriftItem:
+      properties:
+        kind:
+          type: string
+          enum:
+          - different
+          - missing
+          title: Kind
+          description: 'different: both price it, differently. missing: the source has a price, we have none.'
+        provider:
+          type: string
+          title: Provider
+        model:
+          type: string
+          title: Model
+        dimension:
+          type: string
+          title: Dimension
+        price_key:
+          type: string
+          title: Price Key
+        above_input_tokens:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Above Input Tokens
+        ours:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ours
+          description: genai-prices' current price; null when it has none.
+        source:
+          type: string
+          title: Source
+        source_model:
+          type: string
+          title: Source Model
+        theirs:
+          type: string
+          title: Theirs
+      type: object
+      required:
+      - kind
+      - provider
+      - model
+      - dimension
+      - price_key
+      - above_input_tokens
+      - ours
+      - source
+      - source_model
+      - theirs
+      title: DriftItem
+    DriftReportOut:
+      properties:
+        as_of:
+          type: string
+          format: date
+          title: As Of
+        disagreements:
+          items:
+            $ref: '#/components/schemas/DriftItem'
+          type: array
+          title: Disagreements
+        compared:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Compared
+        unmatched:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          type: object
+          title: Unmatched
+          description: Models a secondary source prices that the providers' own sources don't list.
+        source_warnings:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          type: object
+          title: Source Warnings
+          description: 'What the primary collectors flagged in the providers'' own pages: internal inconsistencies, sections
+            skipped.'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - as_of
+      - disagreements
+      - compared
+      - unmatched
+      - source_warnings
+      - meta
+      title: DriftReportOut
+    EstimateItemIn:
+      properties:
+        id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Id
+          description: Your reference, echoed back.
+        provider:
+          type: string
+          title: Provider
+          examples:
+          - anthropic
+        model:
+          type: string
+          title: Model
+          description: Model id as it appears in your usage data; matched to a priced model.
+          examples:
+          - claude-sonnet-4-5-20250929
+        timestamp:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: string
+            format: date
+          - type: 'null'
+          title: Timestamp
+          description: 'When the usage happened (UTC); selects the rates in effect that day. Default: now.'
+        usage:
+          additionalProperties:
+            type: integer
+            minimum: 0.0
+          type: object
+          title: Usage
+          description: 'Disjoint usage buckets: each token in exactly one, the most specific that applies. `input_tokens`
+            is uncached input (OpenAI: subtract `cached_tokens`). Keys: see GET /v1/dimensions.'
+          examples:
+          - cache_read_tokens: 30000
+            input_tokens: 1200
+            output_tokens: 800
+        price_context:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Price Context
+          description: 'Selects price variants: {"processing": "batch"}, {"service_tier": "flex"|"priority"}, {"speed": "fast"}.'
+        context_tokens:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Context Tokens
+          description: 'Total prompt tokens for long-context tiers. Default: the sum of input buckets.'
+      type: object
+      required:
+      - provider
+      - model
+      - usage
+      title: EstimateItemIn
+    EstimateItemOut:
+      properties:
+        id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Id
+        provider:
+          type: string
+          title: Provider
+        model:
+          type: string
+          title: Model
+        matched_model:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Matched Model
+        rate_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Rate Date
+        price_context:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Price Context
+        version_effective_from:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Version Effective From
+        version_effective_to:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Version Effective To
+        currency:
+          type: string
+          const: USD
+          title: Currency
+          default: USD
+        total:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Total
+        lines:
+          items:
+            $ref: '#/components/schemas/LineOut'
+          type: array
+          title: Lines
+          default: []
+        unpriced:
+          items:
+            type: string
+          type: array
+          title: Unpriced
+          description: 'Buckets with usage but no price on this model: not in `total`.'
+          default: []
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+          default: []
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/ItemError'
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - provider
+      - model
+      title: EstimateItemOut
+    EstimateRequest:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/EstimateItemIn'
+          type: array
+          title: Items
+      type: object
+      required:
+      - items
+      title: EstimateRequest
+    EstimateResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/EstimateItemOut'
+          type: array
+          title: Items
+        total:
+          type: string
+          title: Total
+          description: Sum over the items without an error.
+        errors:
+          type: integer
+          title: Errors
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - items
+      - total
+      - errors
+      - meta
+      title: EstimateResponse
+    History:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        model:
+          type: string
+          title: Model
+        model_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Name
+        versions:
+          items:
+            $ref: '#/components/schemas/VersionOut'
+          type: array
+          title: Versions
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - provider
+      - model
+      - model_name
+      - versions
+      - meta
+      title: History
+    ItemError:
+      properties:
+        code:
+          type: string
+          title: Code
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - code
+      - detail
+      title: ItemError
+    LineOut:
+      properties:
+        dimension:
+          type: string
+          title: Dimension
+        quantity:
+          type: integer
+          title: Quantity
+        priced_as:
+          type: string
+          title: Priced As
+          description: The dimension whose price applied (itself, or a parent such as input_tokens).
+        unit_price:
+          type: string
+          title: Unit Price
+        per:
+          type: integer
+          title: Per
+        tier_above_input_tokens:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Tier Above Input Tokens
+        cost:
+          type: string
+          title: Cost
+      type: object
+      required:
+      - dimension
+      - quantity
+      - priced_as
+      - unit_price
+      - per
+      - tier_above_input_tokens
+      - cost
+      title: LineOut
+    Meta:
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          title: Generated At
+        sources:
+          items:
+            $ref: '#/components/schemas/SourceRef'
+          type: array
+          title: Sources
+          description: The sources whose data is in this response.
+      type: object
+      required:
+      - generated_at
+      - sources
+      title: Meta
+    ModelList:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        models:
+          items:
+            $ref: '#/components/schemas/ModelSummary'
+          type: array
+          title: Models
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - provider
+      - models
+      - meta
+      title: ModelList
+    ModelSummary:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        context_window:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Context Window
+        deprecated:
+          type: boolean
+          title: Deprecated
+        versions:
+          type: integer
+          title: Versions
+      type: object
+      required:
+      - id
+      - name
+      - context_window
+      - deprecated
+      - versions
+      title: ModelSummary
+    PriceCard:
+      properties:
+        prices:
+          items:
+            $ref: '#/components/schemas/PriceComponent'
+          type: array
+          title: Prices
+        variants:
+          items:
+            $ref: '#/components/schemas/VariantOut'
+          type: array
+          title: Variants
+          default: []
+      type: object
+      required:
+      - prices
+      title: PriceCard
+    PriceComponent:
+      properties:
+        dimension:
+          type: string
+          title: Dimension
+          description: Usage bucket this price is for, e.g. `input_tokens`, `cache_read_tokens`.
+        price_key:
+          type: string
+          title: Price Key
+          description: genai-prices' key, e.g. `input_mtok`.
+        unit:
+          type: string
+          title: Unit
+          description: 'What is counted: tokens, requests, seconds, ...'
+        per:
+          type: integer
+          title: Per
+          description: The price covers this many units, e.g. 1000000 tokens.
+        price:
+          type: string
+          title: Price
+          description: USD per `per` units (base rate).
+        tiers:
+          items:
+            $ref: '#/components/schemas/TierOut'
+          type: array
+          title: Tiers
+          default: []
+      type: object
+      required:
+      - dimension
+      - price_key
+      - unit
+      - per
+      - price
+      title: PriceComponent
+    Problem:
+      properties:
+        type:
+          type: string
+          title: Type
+          default: about:blank
+        title:
+          type: string
+          title: Title
+        status:
+          type: integer
+          title: Status
+        detail:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Detail
+        code:
+          type: string
+          enum:
+          - not_ready
+          - unknown_provider
+          - unknown_model
+          - invalid_request
+          - too_many_items
+          - not_found
+          - internal_error
+          title: Code
+        errors:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Errors
+      type: object
+      required:
+      - title
+      - status
+      - code
+      title: Problem
+    ProviderList:
+      properties:
+        providers:
+          items:
+            $ref: '#/components/schemas/ProviderOut'
+          type: array
+          title: Providers
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - providers
+      - meta
+      title: ProviderList
+    ProviderOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          type: string
+          title: Name
+        pricing_urls:
+          items:
+            type: string
+          type: array
+          title: Pricing Urls
+        models:
+          type: integer
+          title: Models
+        sources:
+          items:
+            type: string
+          type: array
+          title: Sources
+          description: 'Where its current prices come from: primary collectors, or genai-prices when `fallback`.'
+        fallback:
+          type: boolean
+          title: Fallback
+          description: 'True while no primary source has loaded: served from genai-prices.'
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+          default: []
+      type: object
+      required:
+      - id
+      - name
+      - pricing_urls
+      - models
+      - sources
+      - fallback
+      title: ProviderOut
+    RateCard:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        model:
+          type: string
+          title: Model
+        model_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Name
+        requested:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requested
+          description: The model reference asked for, when it was matched.
+        as_of:
+          type: string
+          format: date
+          title: As Of
+        deprecated:
+          type: boolean
+          title: Deprecated
+        retires_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Retires On
+        context_window:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Context Window
+        source:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source
+          description: The source of the model's current price.
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        notes:
+          items:
+            type: string
+          type: array
+          title: Notes
+          description: What the source says that the price fields can't express.
+          default: []
+        price_comments:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price Comments
+        version:
+          $ref: '#/components/schemas/VersionOut'
+      type: object
+      required:
+      - provider
+      - model
+      - model_name
+      - as_of
+      - deprecated
+      - context_window
+      - source
+      - price_comments
+      - version
+      title: RateCard
+    RateCardList:
+      properties:
+        as_of:
+          type: string
+          format: date
+          title: As Of
+        rates:
+          items:
+            $ref: '#/components/schemas/RateCard'
+          type: array
+          title: Rates
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - as_of
+      - rates
+      - meta
+      title: RateCardList
+    ScheduledList:
+      properties:
+        scheduled:
+          items:
+            $ref: '#/components/schemas/ScheduledPrice'
+          type: array
+          title: Scheduled
+          description: Soonest first.
+        meta:
+          $ref: '#/components/schemas/Meta'
+      type: object
+      required:
+      - scheduled
+      - meta
+      title: ScheduledList
+    ScheduledPrice:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        model:
+          type: string
+          title: Model
+        model_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Name
+        effective_from:
+          type: string
+          format: date
+          title: Effective From
+          description: The first UTC day of the scheduled prices.
+        basis:
+          type: string
+          enum:
+          - published
+          - observed
+          - secondary
+          - unknown
+          title: Basis
+        source:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source
+        before:
+          $ref: '#/components/schemas/VersionOut'
+          description: The version in effect the day before.
+        after:
+          $ref: '#/components/schemas/VersionOut'
+          description: The scheduled version.
+      type: object
+      required:
+      - provider
+      - model
+      - model_name
+      - effective_from
+      - basis
+      - source
+      - before
+      - after
+      title: ScheduledPrice
+    SourceList:
+      properties:
+        sources:
+          items:
+            $ref: '#/components/schemas/SourceOut'
+          type: array
+          title: Sources
+        store:
+          $ref: '#/components/schemas/StoreOut'
+      type: object
+      required:
+      - sources
+      - store
+      title: SourceList
+    SourceOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        url:
+          type: string
+          title: Url
+        role:
+          type: string
+          title: Role
+        last_attempt_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Attempt At
+        last_success_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Success At
+        loaded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Loaded At
+        etag:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Etag
+        sha256:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sha256
+        records:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Records
+        last_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Error
+        warnings:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Warnings
+      type: object
+      required:
+      - id
+      - url
+      - role
+      - last_attempt_at
+      - last_success_at
+      - loaded_at
+      - etag
+      - sha256
+      - records
+      - last_error
+      - warnings
+      title: SourceOut
+    SourceRef:
+      properties:
+        id:
+          type: string
+          title: Id
+        url:
+          type: string
+          title: Url
+        loaded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Loaded At
+        sha256:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sha256
+      type: object
+      required:
+      - id
+      - url
+      - loaded_at
+      - sha256
+      title: SourceRef
+    StoreOut:
+      properties:
+        backend:
+          type: string
+          enum:
+          - postgresql
+          - sqlite
+          - memory
+          title: Backend
+          description: 'memory: no database configured; history and changes are kept from the process''s start.'
+        url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Url
+          description: The database, without its password.
+        open:
+          type: boolean
+          title: Open
+        schema_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Schema Version
+        restored_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Restored At
+          description: When the history was last rebuilt from the database.
+        snapshots:
+          type: integer
+          title: Snapshots
+          description: Distinct results recorded, all sources.
+        changes:
+          type: integer
+          title: Changes
+        pending_writes:
+          type: integer
+          title: Pending Writes
+          description: Writes waiting for the database (it was unreachable).
+        last_write_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Write At
+        last_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Error
+      type: object
+      required:
+      - backend
+      - open
+      - snapshots
+      - changes
+      - pending_writes
+      title: StoreOut
+    TierOut:
+      properties:
+        above_input_tokens:
+          type: integer
+          title: Above Input Tokens
+          description: Applies to the whole request once its input tokens exceed this.
+        price:
+          type: string
+          title: Price
+      type: object
+      required:
+      - above_input_tokens
+      - price
+      title: TierOut
+    VariantOut:
+      properties:
+        when:
+          additionalProperties:
+            type: string
+          type: object
+          title: When
+          description: 'Request conditions, e.g. {"processing": "batch"}.'
+        prices:
+          items:
+            $ref: '#/components/schemas/PriceComponent'
+          type: array
+          title: Prices
+          description: Only the prices that differ from the standard ones.
+      type: object
+      required:
+      - when
+      - prices
+      title: VariantOut
+    VersionOut:
+      properties:
+        effective_from:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Effective From
+          description: 'First UTC day; null: the earliest known price, start unknown.'
+        effective_to:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Effective To
+          description: 'Exclusive; null: open-ended.'
+        status:
+          type: string
+          enum:
+          - current
+          - superseded
+          - scheduled
+          title: Status
+        basis:
+          type: string
+          enum:
+          - published
+          - observed
+          - secondary
+          - unknown
+          title: Basis
+          description: 'How effective_from is known. published: the provider states it. observed: first seen in a dated copy
+            of the provider''s source (in effect at least since then). secondary: from genai-prices'' history, not the provider.
+            unknown: no start known.'
+        source:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source
+          description: The source the prices of this version come from.
+        prices:
+          items:
+            $ref: '#/components/schemas/PriceComponent'
+          type: array
+          title: Prices
+        variants:
+          items:
+            $ref: '#/components/schemas/VariantOut'
+          type: array
+          title: Variants
+          default: []
+      type: object
+      required:
+      - effective_from
+      - effective_to
+      - status
+      - basis
+      - source
+      - prices
+      title: VersionOut

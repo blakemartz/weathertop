@@ -1,0 +1,6 @@
+# Local Kubernetes on Kind (scripts/run.sh start): the base as it is. The image is built on this machine and
+# loaded into the node; scripts/run.sh port-forwards the UI Service to localhost:8090.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../k8s

@@ -1,0 +1,10 @@
+/*
+ * A deployment's branding: loaded after the app's stylesheet, so anything set here wins.
+ * This default changes nothing. To restyle a deployment, give the UI server a directory with its own
+ * theme.css (WEATHERTOP_UI_BRANDING_DIR; docs/deployment.md), for example:
+ *
+ *   :root, .dark { --brand: #7a3ff2; --radius: 0.25rem; }
+ *   :root { --chart-1: #7a3ff2; }
+ *
+ * The variables are listed in ui/src/index.css. No external fonts or images: the CSP allows only this origin.
+ */

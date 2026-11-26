@@ -1,0 +1,23 @@
+{
+  "_comment": "The code samples in the docs (Learn). tests/test_ui_examples.py runs every one against the fixture API, so the docs can't drift from it.",
+  "rates": {"method": "GET", "path": "/v1/rates", "query": {"provider": "anthropic", "model": "claude-opus-4-6"}},
+  "rates_dated_id": {"method": "GET", "path": "/v1/rates", "query": {"provider": "openai", "model": "gpt-4o-2024-08-06"}},
+  "rates_past": {"method": "GET", "path": "/v1/rates", "query": {"provider": "anthropic", "model": "claude-opus-4-6", "as_of": "2026-02-01"}},
+  "history": {"method": "GET", "path": "/v1/providers/anthropic/models/claude-opus-4-6/history"},
+  "estimate": {"method": "POST", "path": "/v1/estimates", "body": {"items": [
+    {"id": "run-1", "provider": "anthropic", "model": "claude-opus-4-6", "timestamp": "2026-11-01T10:00:00Z",
+     "usage": {"input_tokens": 1200, "cache_read_tokens": 30000, "output_tokens": 800}}
+  ]}},
+  "estimate_variants": {"method": "POST", "path": "/v1/estimates", "body": {"items": [
+    {"id": "batch", "provider": "anthropic", "model": "claude-opus-4-6", "timestamp": "2026-11-01",
+     "usage": {"input_tokens": 1000000}, "price_context": {"processing": "batch"}},
+    {"id": "long-context", "provider": "anthropic", "model": "claude-opus-4-6", "timestamp": "2026-02-01",
+     "usage": {"input_tokens": 250000, "output_tokens": 1000}}
+  ]}},
+  "changes_follow": {"method": "GET", "path": "/v1/changes", "query": {"after": 0, "limit": 100}},
+  "changes_recent": {"method": "GET", "path": "/v1/changes", "query": {"order": "desc", "limit": 10}},
+  "scheduled": {"method": "GET", "path": "/v1/scheduled"},
+  "providers": {"method": "GET", "path": "/v1/providers"},
+  "dimensions": {"method": "GET", "path": "/v1/dimensions"},
+  "error_unknown_model": {"method": "GET", "path": "/v1/rates", "query": {"provider": "openai", "model": "not-a-model"}, "expect_status": 404}
+}

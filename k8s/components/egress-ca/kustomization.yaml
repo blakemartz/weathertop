@@ -1,0 +1,17 @@
+# For a cluster behind a TLS-inspecting proxy: the API trusts the CA bundle in ConfigMap egress-ca (key ca.crt)
+# for its outgoing requests (WEATHERTOP_CA_BUNDLE). scripts/lib.sh egress_ca makes the ConfigMap from
+# EGRESS_CA_BUNDLE and render adds this component; without it the image's own trust store is used.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: Deployment, name: weathertop-api}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: egress-ca, configMap: {name: egress-ca}}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: egress-ca, mountPath: /etc/egress-ca, readOnly: true}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: WEATHERTOP_CA_BUNDLE, value: /etc/egress-ca/ca.crt}

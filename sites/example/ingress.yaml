@@ -1,0 +1,25 @@
+# One host, split by path: the API's paths to the API, everything else to the UI. (The UI server can also
+# forward the API's paths, so a single rule to weathertop-ui works too.) Written for ingress-nginx; add a
+# tls: section unless the controller's default certificate covers the host.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weathertop
+  namespace: weathertop
+  annotations:
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # Batch estimates: up to WEATHERTOP_MAX_ESTIMATE_ITEMS items (5000, roughly 2 MB of JSON).
+    nginx.ingress.kubernetes.io/proxy-body-size: "4m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: weathertop.example.com
+      http:
+        paths:
+          - {path: /v1, pathType: Prefix, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /openapi.json, pathType: Exact, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /healthz, pathType: Exact, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /readyz, pathType: Exact, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /docs, pathType: Exact, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /redoc, pathType: Exact, backend: {service: {name: weathertop-api, port: {number: 80}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: weathertop-ui, port: {number: 80}}}}

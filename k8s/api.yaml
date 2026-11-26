@@ -1,0 +1,58 @@
+# The API: one replica with Recreate, because its collectors write to the store.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weathertop-api
+  namespace: weathertop
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: weathertop-api}}
+  template:
+    metadata:
+      labels: {app: weathertop-api}
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 65534, runAsGroup: 65534, runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: api
+          # Set by the overlay or scripts/lib.sh render (`images:`): your build or a published one.
+          image: weathertop
+          imagePullPolicy: IfNotPresent
+          args: [serve, --port, "8000"]
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: weathertop-settings}
+          env:
+            # The store: postgresql+psycopg://weathertop:<password>@weathertop-postgres:5432/weathertop. Optional: without
+            # the Secret the service keeps its history in memory.
+            - name: WEATHERTOP_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: weathertop-db, key: WEATHERTOP_DATABASE_URL, optional: true}}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weathertop-api
+  namespace: weathertop
+spec:
+  selector: {app: weathertop-api}
+  ports:
+    - {name: http, port: 80, targetPort: http}

@@ -1,0 +1,54 @@
+# The UI (docs/ui.md): the built web app, served by the UI server (src/weathertop/ui.py) from the same image
+# as the API. Stateless: unlike the API (one replica, Recreate) it rolls freely. It forwards the API's paths
+# to the API Service, so a port-forward to it serves both on one origin; an Ingress can send those paths to the
+# API directly (sites/example/ingress.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weathertop-ui
+  namespace: weathertop
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: weathertop-ui}}
+  template:
+    metadata:
+      labels: {app: weathertop-ui}
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 65534, runAsGroup: 65534, runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: ui
+          image: weathertop
+          imagePullPolicy: IfNotPresent
+          args: [ui, --port, "8000"]
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: WEATHERTOP_UI_API_URL, value: "http://weathertop-api"}
+          readinessProbe:
+            httpGet: {path: /_ui/healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /_ui/healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 20m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weathertop-ui
+  namespace: weathertop
+spec:
+  selector: {app: weathertop-ui}
+  ports:
+    - {name: http, port: 80, targetPort: http}

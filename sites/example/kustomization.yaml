@@ -1,0 +1,32 @@
+# A site: one real cluster's own configuration, as an overlay on the base (k8s/). Copy this directory to
+# sites/<your-site>/ (everything under sites/ but this example is gitignored; keep yours in a private
+# repository) and deploy it with scripts/deploy.sh sites/<your-site> apply. docs/deployment.md explains each part.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../k8s
+  - ingress.yaml
+configMapGenerator:
+  # Settings added to the base's (src/weathertop/settings.py; .env.example lists them all).
+  - name: weathertop-settings
+    namespace: weathertop
+    behavior: merge
+    literals:
+      - WEATHERTOP_USER_AGENT=weathertop/0 (+https://weathertop.example.com)
+  # Your colours: theme.css overrides the variables in ui/src/index.css.
+  - name: weathertop-branding
+    namespace: weathertop
+    files: [theme.css]
+patches:
+  # Serve the branding directory (WEATHERTOP_UI_BRANDING_DIR).
+  - target: {kind: Deployment, name: weathertop-ui}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: branding, configMap: {name: weathertop-branding}}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: branding, mountPath: /branding, readOnly: true}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: WEATHERTOP_UI_BRANDING_DIR, value: /branding}
