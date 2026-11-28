@@ -18,3 +18,14 @@ scripts/run.sh ui-test && scripts/run.sh ui-lint
 - **Nothing site-specific** in tracked files: no company names, internal hosts, registries or mirrors. Those
   belong in `.env` or a site directory ([docs/deployment.md](docs/deployment.md)). List your own names, one
   regular expression per line, in `.site-names` (gitignored) and the test suite fails if a tracked file has one.
+
+## Releasing
+
+Releases are tags on `main`, `vX.Y.Z`, following semantic versioning.
+
+1. Set the version in `pyproject.toml`, `src/weathertop/__init__.py` and `ui/package.json`, run
+   `scripts/run.sh openapi`, and merge to `main`.
+2. Tag the merge and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. CI checks that the tag matches
+   the version, runs the tests and publishes the image as `X.Y.Z`, `X.Y` and `latest`.
+3. Publish the notes: `gh release create vX.Y.Z --generate-notes`, then edit them to say what changed for
+   people running it (new settings, migrations, anything to do when updating).

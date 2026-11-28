@@ -29,8 +29,10 @@ docker compose up -d --build       # http://localhost:8090
 `WEATHERTOP_PORT`, the base images). The port is published on localhost only. To serve it to others, use the
 `public` profile (next section) or your own reverse proxy with TLS.
 
-To run a published image instead of building one, set `IMAGE` (for example `ghcr.io/blakemartz/weathertop:main`)
-and use `docker compose pull && docker compose up -d --no-build`.
+**A published image.** CI publishes `ghcr.io/blakemartz/weathertop` for amd64 and arm64, tagged `X.Y.Z`, `X.Y`
+and `latest` for each release (`latest` is the newest), and `main` for the branch's head. To run one instead of
+building, set `IMAGE` in `.env` and use `docker compose pull && docker compose up -d --no-build`. Each release's
+notes are on the repository's Releases page.
 
 ## A public server
 
@@ -82,8 +84,20 @@ docker compose exec -T postgres pg_restore -U weathertop -d weathertop --clean -
 docker compose start api      # rebuilds the history from the restored store
 ```
 
-**Updating:** `git pull && docker compose --profile public up -d --build`. The API runs any new migration step at
-start; take a fresh dump first (`docker compose restart backup`).
+**Updating.** Production follows releases. Keep the checkout and the image on the same release: `compose.yaml`
+and the Caddy configuration come from the checkout, the application from the image. To move to a release:
+
+```sh
+docker compose restart backup                 # a fresh dump first: it dumps at start
+git fetch --tags && git checkout v0.2.0       # the release you're moving to
+# in .env: IMAGE=ghcr.io/blakemartz/weathertop:0.2.0
+docker compose --profile public build caddy   # rebuilt only if its configuration changed
+docker compose --profile public pull api ui
+docker compose --profile public up -d --no-build
+```
+
+Building from source instead: `git pull && docker compose --profile public up -d --build`. Either way the API
+runs any new migration step at start.
 
 ## Kubernetes
 

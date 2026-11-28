@@ -2,7 +2,7 @@
 #
 #   docker compose up -d --build                      http://localhost:8090
 #   docker compose --profile public up -d --build     a public server: also HTTPS with rate limits (caddy) and
-#                                                     nightly database backups (backup); docs/deployment.md
+#                                                     daily database backups (backup); docs/deployment.md
 #   --profile backup                                  the backups alone; --profile offsite copies them to S3
 #
 # Settings: WEATHERTOP_* in .env reach the API (.env.example lists them). The same file can set the variables
