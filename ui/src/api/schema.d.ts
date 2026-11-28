@@ -147,7 +147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What changed in the providers' own sources: prices, models, schedules (oldest first) */
+        /** What changed on the providers' official pricing pages: prices, models, schedules (oldest first) */
         get: operations["list_changes_v1_changes_get"];
         put?: never;
         post?: never;
@@ -294,7 +294,7 @@ export interface components {
             };
             /**
              * Unmatched
-             * @description Models a secondary source prices that the providers' own sources don't list.
+             * @description Models a third-party source prices that the official pricing pages don't list.
              */
             unmatched: {
                 [key: string]: string[];

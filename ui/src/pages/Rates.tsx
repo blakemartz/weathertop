@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { BASIS_LABEL, formatDay, money, providerLabel, todayUtc } from "@/lib/format";
+import { BASIS_LABEL, BASIS_SHORT, formatDay, money, providerLabel, todayUtc } from "@/lib/format";
 import { component } from "@/lib/prices";
 import { useParam, useSetParams } from "@/lib/useParam";
 
@@ -197,7 +197,7 @@ export function RatesPage() {
                     </TableCell>
                     <TableCell className="text-xs whitespace-nowrap text-muted-foreground" title={BASIS_LABEL[r.version.basis]}>
                       {formatDay(r.version.effective_from, "earliest known")}
-                      <div>{r.version.basis}</div>
+                      <div>{BASIS_SHORT[r.version.basis] ?? r.version.basis}</div>
                     </TableCell>
                   </TableRow>
                 ))}

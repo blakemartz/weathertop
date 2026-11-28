@@ -243,7 +243,7 @@ class DriftReportOut(BaseModel):
     disagreements: list[DriftItem]
     compared: dict[str, int]
     unmatched: dict[str, list[str]] = Field(
-        description="Models a secondary source prices that the providers' own sources don't list.")
+        description="Models a third-party source prices that the official pricing pages don't list.")
     source_warnings: dict[str, list[str]] = Field(
         description="What the primary collectors flagged in the providers' own pages: internal inconsistencies, "
                     "sections skipped.")
@@ -663,7 +663,7 @@ def create_app(settings: Settings | None = None, repo: RateRepository | None = N
 
     # ---- changes ----
     @app.get("/v1/changes", tags=["changes"],
-             summary="What changed in the providers' own sources: prices, models, schedules (oldest first)")
+             summary="What changed on the providers' official pricing pages: prices, models, schedules (oldest first)")
     def list_changes(
         repo: Repo,
         after: Annotated[int | None, Query(description="Only changes with a greater `id` (to read on).")] = None,

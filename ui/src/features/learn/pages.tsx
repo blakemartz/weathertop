@@ -72,8 +72,9 @@ function Concepts() {
       <p>
         A <em>provider</em> is who bills the usage: <code>anthropic</code> (the Anthropic API) and <code>google-vertex</code>{" "}
         (Claude through Google Cloud) are different providers for the same model, and can price it differently. Each
-        provider's prices come from its own published pages (<A to="/sources">Sources</A>). If a provider's page can't
-        be read yet, its prices come from genai-prices and the provider is flagged <code>fallback</code>.
+        provider's prices come from its official pricing pages (<A to="/sources">Sources</A>). If a provider's page can't
+        be read, its prices come from genai-prices, a third-party dataset, until it can: the provider is marked
+        Third-party (<code>fallback: true</code> in the API).
       </p>
       <Example name="providers" />
       <h2>Versions</h2>
@@ -89,7 +90,7 @@ function Concepts() {
         <tbody>
           <tr><td><code>published</code></td><td>The provider states the date.</td></tr>
           <tr><td><code>observed</code></td><td>First seen in a dated copy of the provider's page (our own stored reads, or GitHub's commit history for Copilot). The price was in effect at least from then, perhaps earlier.</td></tr>
-          <tr><td><code>secondary</code></td><td>From genai-prices' history, before our own coverage.</td></tr>
+          <tr><td><code>secondary</code></td><td>From genai-prices' history (third-party), before Weathertop read the official page.</td></tr>
           <tr><td><code>unknown</code></td><td>The earliest known price; when it started isn't recorded.</td></tr>
         </tbody>
       </table>

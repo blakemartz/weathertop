@@ -12,7 +12,7 @@ import { PriceChange } from "@/components/PriceChange";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BASIS_LABEL, dimensionLabel, formatDay, fromNow, KIND_LABEL, money, perUnit, plot, providerLabel, todayUtc } from "@/lib/format";
+import { BASIS_LABEL, BASIS_SHORT, dimensionLabel, formatDay, fromNow, KIND_LABEL, money, perUnit, plot, providerLabel, todayUtc } from "@/lib/format";
 import { diffCards, HEADLINE, ordered, priceOf, whenLabel } from "@/lib/prices";
 import { useParam } from "@/lib/useParam";
 
@@ -241,7 +241,7 @@ function VersionsTable({ versions }: { versions: Version[] }) {
               <Badge variant={v.status === "current" ? "default" : v.status === "scheduled" ? "secondary" : "outline"}>{v.status}</Badge>
             </TableCell>
             <TableCell className="text-xs text-muted-foreground" title={BASIS_LABEL[v.basis]}>
-              {v.basis} · {v.source}
+              {BASIS_SHORT[v.basis] ?? v.basis} · {v.source}
             </TableCell>
             <TableCell className="max-w-64 text-xs text-muted-foreground">
               <VersionChange before={all[i + 1]} after={v} />

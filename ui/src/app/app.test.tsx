@@ -22,7 +22,7 @@ describe("Overview", () => {
     });
     renderApp("/");
     expect(await screen.findByText("Anthropic")).toBeInTheDocument();
-    expect(screen.getByText("Fallback")).toBeInTheDocument();
+    expect(screen.getByText("Third-party")).toBeInTheDocument();
     expect(await screen.findByText("Claude X")).toBeInTheDocument();
     expect(screen.getByText("$6.00")).toBeInTheDocument();
     const recent = (await screen.findByText("claude-y")).closest("li")!;

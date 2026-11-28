@@ -366,7 +366,7 @@ paths:
     get:
       tags:
       - changes
-      summary: 'What changed in the providers'' own sources: prices, models, schedules (oldest first)'
+      summary: 'What changed on the providers'' official pricing pages: prices, models, schedules (oldest first)'
       operationId: list_changes_v1_changes_get
       parameters:
       - name: after
@@ -735,7 +735,7 @@ components:
             type: array
           type: object
           title: Unmatched
-          description: Models a secondary source prices that the providers' own sources don't list.
+          description: Models a third-party source prices that the official pricing pages don't list.
         source_warnings:
           additionalProperties:
             items:

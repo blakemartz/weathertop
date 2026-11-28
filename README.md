@@ -82,7 +82,7 @@ The full contract is in [`api/openapi.yaml`](api/openapi.yaml), generated from t
 | `POST /v1/estimates` | Cost of usage records (a batch per call) at the rates of each record's date |
 | `GET /v1/dimensions` | The usage buckets (`input_tokens`, `cache_read_tokens`, ...) and their units |
 | `GET /v1/drift` | Where genai-prices or LiteLLM disagree with the providers' own prices, models they price that the providers don't list, and the inconsistencies collectors found in the providers' pages |
-| `GET /v1/changes?after=&since=&provider=&model=&kind=` | What changed in the providers' own sources, oldest first: `price_changed`, `model_added`, `model_removed`, `scheduled_added`, `scheduled_removed`, each with its prices before and after. Page with `after` (the last `id` seen). |
+| `GET /v1/changes?after=&since=&provider=&model=&kind=` | What changed on the providers' official pricing pages, oldest first: `price_changed`, `model_added`, `model_removed`, `scheduled_added`, `scheduled_removed`, each with its prices before and after. Page with `after` (the last `id` seen). |
 | `GET /v1/scheduled?provider=` | Prices the providers have announced for a later date, soonest first, with the version before and after |
 | `GET /v1/sources` | Each source (primary collectors, secondaries): URL, last fetch, last error, warnings; and the store's state |
 

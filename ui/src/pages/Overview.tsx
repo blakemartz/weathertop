@@ -57,7 +57,11 @@ export function Overview() {
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center justify-between gap-2 text-base">
                       {p.name}
-                      {p.fallback ? <Badge variant="destructive">Fallback</Badge> : <Badge variant="secondary">Own source</Badge>}
+                      {p.fallback ? (
+                        <Badge variant="destructive" title={`${p.name}'s pricing page can't be read right now, so these prices come from genai-prices`}>Third-party</Badge>
+                      ) : (
+                        <Badge variant="secondary" title={`Prices read from ${p.name}'s own pricing page`}>Official</Badge>
+                      )}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-1 gap-1 text-sm text-muted-foreground">

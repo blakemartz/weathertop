@@ -102,9 +102,24 @@ export function todayUtc(now: Date = new Date()): string {
 
 export const BASIS_LABEL: Record<string, string> = {
   published: "Published by the provider",
-  observed: "First observed in the provider's source",
-  secondary: "From genai-prices' history",
+  observed: "First seen on the provider's pricing page",
+  secondary: "From genai-prices, a third-party dataset",
   unknown: "Start not recorded",
+};
+
+/** The basis in a word or two, for tables. */
+export const BASIS_SHORT: Record<string, string> = {
+  published: "published",
+  observed: "first seen",
+  secondary: "third-party",
+  unknown: "start unknown",
+};
+
+/** A source's role (`/v1/sources`), in words. */
+export const SOURCE_ROLE: Record<string, { label: string; title: string }> = {
+  primary: { label: "Official", title: "The provider's own pricing page" },
+  secondary: { label: "Third-party", title: "genai-prices: history before the official pages, and stand-in prices while one can't be read" },
+  crosscheck: { label: "Cross-check", title: "Compared with the served prices, never served" },
 };
 
 export const KIND_LABEL: Record<string, string> = {

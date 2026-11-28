@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { dimensionLabel, formatDateTime, fromNow, money, providerLabel } from "@/lib/format";
+import { dimensionLabel, formatDateTime, fromNow, money, providerLabel, SOURCE_ROLE } from "@/lib/format";
 
 const SOURCES: ApiRequest = { method: "GET", path: "/v1/sources" };
 const BACKEND_NAMES = { postgresql: "PostgreSQL", sqlite: "SQLite", memory: "In memory" } as const;
@@ -19,7 +19,7 @@ export function SourcesPage() {
     <div className="grid grid-cols-1 gap-8">
       <PageHeader
         title="Sources"
-        description="Where the prices come from and how healthy each source is. Primary sources are the providers' own pages; genai-prices supplies history before them, and genai-prices and LiteLLM are cross-checked."
+        description="Where the prices come from and how healthy each source is. Official sources are the providers' own pricing pages. genai-prices, a third-party dataset, fills in history from before them and stands in while one can't be read; LiteLLM is only cross-checked."
       />
       {q.isPending ? (
         <Loading rows={8} />
@@ -55,7 +55,7 @@ export function SourcesPage() {
                         </details>
                       )}
                     </TableCell>
-                    <TableCell><Badge variant="outline">{s.role}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" title={SOURCE_ROLE[s.role]?.title}>{SOURCE_ROLE[s.role]?.label ?? s.role}</Badge></TableCell>
                     <TableCell>
                       {s.last_error ? (
                         <Badge variant="destructive">{s.loaded_at ? "Failing, last good kept" : "Failing"}</Badge>
