@@ -47,7 +47,7 @@ export function Layout() {
         {/* The row is centred in the bar, and its items share the logo's baseline (the mark stands on it). */}
         <div className="mx-auto flex h-14 max-w-7xl items-center px-4">
           <div className="flex w-full items-baseline gap-6">
-            <Link to="/" className="text-xl font-semibold tracking-tight">
+            <Link to="/" className="text-xl font-normal tracking-tight">
               <Logo />
             </Link>
             <nav aria-label="Explore" className="hidden items-baseline gap-4 md:flex">

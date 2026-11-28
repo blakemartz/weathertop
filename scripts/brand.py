@@ -5,7 +5,7 @@ The lockup:
 - Its second peak is at the cap height of the W and its flat base on the baseline (both by the line's outer
   edge); the summit rises above the cap line.
 - The W's ink starts GAP x the cap height after the mark's ink.
-- The name is Roboto SemiBold (SIL OFL 1.1), drawn as outlines so it looks the same everywhere.
+- The name is Roboto Regular (SIL OFL 1.1), drawn as outlines so it looks the same everywhere.
 
 The site header (ui/src/components/Logo.tsx) uses the same numbers in CSS on live text.
 
@@ -66,10 +66,10 @@ def font_files() -> tuple[pathlib.Path, pathlib.Path]:
     var = WORK / "Roboto-var.ttf"
     if not var.exists():
         urllib.request.urlretrieve(FONT_URL, var)
-    semibold = WORK / "Roboto-SemiBold.ttf"
-    if not semibold.exists():
-        instantiateVariableFont(TTFont(var), {"wght": 600, "wdth": 100}).save(semibold)
-    return var, semibold
+    regular = WORK / "Roboto-400.ttf"
+    if not regular.exists():
+        instantiateVariableFont(TTFont(var), {"wght": 400, "wdth": 100}).save(regular)
+    return var, regular
 
 
 def lockup(font: pathlib.Path, ink: str) -> tuple[str, float, float]:
@@ -105,19 +105,20 @@ def lockup(font: pathlib.Path, ink: str) -> tuple[str, float, float]:
     k = cap / cap_span()
     over = (CAP_PEAK_Y - s / 2 - my) * k  # how far the summit rises above the cap line
     shift = mw * k + GAP * cap - lsb
-    body = (f'<g transform="translate(0 {over:.2f})">'
+    margin = 0.04 * cap  # clear space, so curves at the edge keep their anti-aliasing
+    body = (f'<g transform="translate({margin:.2f} {over + margin:.2f})">'
             f'<g transform="scale({k:.5f}) translate({-mx:.4f} {-(CAP_PEAK_Y - s / 2):.4f})" fill="none" '
             f'stroke="{ink}" stroke-width="{s:.4f}" stroke-linecap="round" stroke-linejoin="round">'
             f'<path d="{MARK_PATH}"/></g>'
             f'<path transform="translate({shift:.2f} 0)" fill="{ink}" d="{pen.getCommands()}"/></g>')
-    return body, shift + right, over + cap - bottom
+    return body, shift + right + 2 * margin, over + cap - bottom + 2 * margin
 
 
 def logo_file(font: pathlib.Path, ink: str, theme: str, height: int = 56) -> str:
     body, w, h = lockup(font, ink)
     width = round(height * w / h)  # height: the whole lockup, descender included
     return (f'<!-- Weathertop for GitHub\'s {theme} theme: scripts/brand.py. Lucide "mountain" (ISC); the name in '
-            f'Roboto SemiBold outlines (SIL OFL 1.1). -->\n'
+            f'Roboto Regular outlines (SIL OFL 1.1). -->\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {w:.0f} {h:.0f}" '
             f'role="img" aria-label="Weathertop">{body}</svg>\n')
 
@@ -137,9 +138,9 @@ def render_png(html: str, out: pathlib.Path, width: int, height: int) -> None:
 
 
 def main() -> None:
-    var, semibold = font_files()
-    (ROOT / "docs/images/logo-light.svg").write_text(logo_file(semibold, INK_LIGHT, "light"))
-    (ROOT / "docs/images/logo-dark.svg").write_text(logo_file(semibold, INK_DARK, "dark"))
+    var, regular = font_files()
+    (ROOT / "docs/images/logo-light.svg").write_text(logo_file(regular, INK_LIGHT, "light"))
+    (ROOT / "docs/images/logo-dark.svg").write_text(logo_file(regular, INK_DARK, "dark"))
 
     dark_css = "<style>@media (prefers-color-scheme: dark) { svg { stroke: #fff; } }</style>"
     (ROOT / "ui/public/favicon.svg").write_text(
@@ -151,9 +152,9 @@ def main() -> None:
     render_png(f'<body style="margin:0;width:180px;height:180px;display:grid;place-items:center;background:#fff">'
                f'{mark_svg(INK_LIGHT, size=icon_h)}</body>', ROOT / "ui/public/apple-touch-icon.png", 180, 180)
 
-    body, w, h = lockup(semibold, INK_LIGHT)
+    body, w, h = lockup(regular, INK_LIGHT)
     from fontTools.ttLib import TTFont
-    cap_units = TTFont(semibold)["OS/2"].sCapHeight
+    cap_units = TTFont(regular)["OS/2"].sCapHeight
     lock_h = 96  # px: the cap height on the card
     render_png(
         f'<style>@font-face {{ font-family: Roboto; src: url("{var.as_uri()}"); }}</style>'

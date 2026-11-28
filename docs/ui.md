@@ -75,11 +75,11 @@ instead. The API's `/docs` and `/redoc` redirect to `/learn/reference`.
   (`WEATHERTOP_UI_BRANDING_DIR`), which the page loads after the app's stylesheet, with no rebuild. They never
   go in the app.
 - **The logo has one set of proportions.** The mark is Lucide "mountain" at Lucide's own line weight; its second
-  peak is at the W's cap height and its base on the baseline, so the summit rises above the cap line, and the
-  W starts 0.36 x the cap height after it.
+  peak is at the W's cap height and its base on the baseline, so the summit rises above the cap line; the
+  name is in the regular weight, and the W starts 0.36 x the cap height after the mark.
   `components/Logo.tsx` applies them to the header's live text; `scripts/brand.py` draws everything else from
   them: the README's logos, `favicon.svg`, `apple-touch-icon.png` and the link-preview image `og-image.png`
-  (the name in Roboto SemiBold outlines). Change the numbers in both, then rerun the script.
+  (the name in Roboto Regular outlines). Change the numbers in both, then rerun the script.
 - **Link previews** use Open Graph tags in `index.html`. Their URLs must be absolute, so the UI server fills in
   the origin each page was asked for (`ui.py`).
 - **Every view has loading, empty and error states.** A problem+json `detail` is shown to the user, each view
