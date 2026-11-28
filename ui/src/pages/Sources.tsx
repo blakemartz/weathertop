@@ -81,7 +81,7 @@ export function SourcesPage() {
                 <Badge variant={q.data.store.open ? "secondary" : q.data.store.backend === "memory" ? "outline" : "destructive"}>
                   {q.data.store.backend === "memory" ? "In memory" : q.data.store.open ? "Connected" : "Unreachable"}
                 </Badge>{" "}
-                <span className="text-muted-foreground">{q.data.store.url ?? "no database configured: history since the service started"}</span>
+                <span className="break-all text-muted-foreground">{q.data.store.url ?? "no database configured: history since the service started"}</span>
               </p>
               <p className="text-muted-foreground">
                 {q.data.store.snapshots} distinct results recorded, {q.data.store.changes} changes
