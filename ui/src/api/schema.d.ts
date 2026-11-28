@@ -730,7 +730,7 @@ export interface components {
             backend: "postgresql" | "sqlite" | "memory";
             /**
              * Url
-             * @description The database, without its password.
+             * @description The database, without its password. Only when the deployment turns it on (WEATHERTOP_SHOW_STORE_URL); otherwise null.
              */
             url?: string | null;
             /** Open */

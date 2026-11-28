@@ -2,6 +2,7 @@ import { MountainIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
+import { GitHubMark } from "@/components/GitHubMark";
 import { cn } from "@/lib/utils";
 
 const EXPLORE = [
@@ -11,6 +12,9 @@ const EXPLORE = [
   { to: "/estimate", label: "Estimate" },
   { to: "/sources", label: "Sources" },
 ];
+
+/** The project's source code. */
+const REPOSITORY = "https://github.com/blakemartz/weathertop";
 
 /** The active item differs by colour only: a bolder weight would widen it and shift the items after it. */
 function navClass({ isActive }: { isActive: boolean }) {
@@ -62,6 +66,9 @@ export function Layout() {
                 API reference
               </NavLink>
             </nav>
+            <a href={REPOSITORY} className="self-center text-muted-foreground transition-colors hover:text-foreground" aria-label="Weathertop on GitHub" title="Weathertop on GitHub">
+              <GitHubMark className="size-5" />
+            </a>
           </div>
         </div>
         <nav aria-label="Explore" className="flex gap-4 overflow-x-auto border-t px-4 py-2 md:hidden">
@@ -84,6 +91,9 @@ export function Layout() {
           <Link className="hover:text-foreground" to="/sources">
             Source health
           </Link>
+          <a className="hover:text-foreground" href={REPOSITORY}>
+            Source code on GitHub
+          </a>
         </div>
       </footer>
     </div>

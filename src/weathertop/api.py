@@ -267,7 +267,8 @@ class SourceOut(BaseModel):
 class StoreOut(BaseModel):
     backend: Literal["postgresql", "sqlite", "memory"] = Field(
         description="memory: no database configured; history and changes are kept from the process's start.")
-    url: str | None = Field(None, description="The database, without its password.")
+    url: str | None = Field(None, description="The database, without its password. Only when the deployment "
+                            "turns it on (WEATHERTOP_SHOW_STORE_URL); otherwise null.")
     open: bool
     schema_version: int | None = None
     restored_at: datetime | None = Field(None, description="When the history was last rebuilt from the database.")
@@ -413,6 +414,11 @@ def _rate_card(model: Model, day: date, requested: str | None = None) -> RateCar
 
 
 # ---- app ----------------------------------------------------------------------------------------
+
+
+def _store_out(status, settings: Settings) -> StoreOut:
+    out = StoreOut(**vars(status))
+    return out if settings.show_store_url else out.model_copy(update={"url": None})
 
 
 def create_app(settings: Settings | None = None, repo: RateRepository | None = None) -> FastAPI:
@@ -653,7 +659,7 @@ def create_app(settings: Settings | None = None, repo: RateRepository | None = N
     def get_sources() -> SourceList:
         return SourceList(sources=[SourceOut(**{k: getattr(s, k) for k in SourceOut.model_fields})
                                    for s in repository.sources()],
-                          store=StoreOut(**vars(repository.store_status())))
+                          store=_store_out(repository.store_status(), settings))
 
     # ---- changes ----
     @app.get("/v1/changes", tags=["changes"],

@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { dimensionLabel, formatDateTime, fromNow, money, providerLabel } from "@/lib/format";
 
 const SOURCES: ApiRequest = { method: "GET", path: "/v1/sources" };
+const BACKEND_NAMES = { postgresql: "PostgreSQL", sqlite: "SQLite", memory: "In memory" } as const;
 const DRIFT: ApiRequest = { method: "GET", path: "/v1/drift" };
 
 export function SourcesPage() {
@@ -81,7 +82,11 @@ export function SourcesPage() {
                 <Badge variant={q.data.store.open ? "secondary" : q.data.store.backend === "memory" ? "outline" : "destructive"}>
                   {q.data.store.backend === "memory" ? "In memory" : q.data.store.open ? "Connected" : "Unreachable"}
                 </Badge>{" "}
-                <span className="break-all text-muted-foreground">{q.data.store.url ?? "no database configured: history since the service started"}</span>
+                <span className="break-all text-muted-foreground">
+                  {q.data.store.backend === "memory"
+                    ? "no database configured: history since the service started"
+                    : (q.data.store.url ?? BACKEND_NAMES[q.data.store.backend])}
+                </span>
               </p>
               <p className="text-muted-foreground">
                 {q.data.store.snapshots} distinct results recorded, {q.data.store.changes} changes

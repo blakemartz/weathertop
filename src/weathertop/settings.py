@@ -27,6 +27,7 @@ class Settings:
     ca_bundle: str | None = None  # CA bundle for egress TLS (behind a TLS-inspecting proxy)
     user_agent: str = "weathertop/0"  # sent to every source; a deployment can add its contact address
     max_estimate_items: int = 5000
+    show_store_url: bool = False  # /v1/sources names the database (without its password); off on a public server
     refresh_on_start: bool = True  # tests turn it off and load sources themselves
     # The store (store.py): postgresql+psycopg://user:password@host/db, from the Secret
     # weathertop-db in-cluster. None: history and changes are kept in memory, from the process's start.
@@ -48,5 +49,6 @@ class Settings:
             ca_bundle=e.get("WEATHERTOP_CA_BUNDLE") or None,
             user_agent=e.get("WEATHERTOP_USER_AGENT") or d.user_agent,
             max_estimate_items=int(e.get("WEATHERTOP_MAX_ESTIMATE_ITEMS", d.max_estimate_items)),
+            show_store_url=e.get("WEATHERTOP_SHOW_STORE_URL", "false").lower() in ("1", "true", "yes"),
             database_url=e.get("WEATHERTOP_DATABASE_URL") or None,
         )

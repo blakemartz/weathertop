@@ -130,6 +130,18 @@ def _repo(url: str) -> InMemoryRepository:
     return repo
 
 
+def test_the_store_url_is_shown_only_when_turned_on(db_url):
+    from fastapi.testclient import TestClient
+
+    from weathertop.api import create_app
+
+    for show, expect in ((False, None), (True, store_mod.redact(db_url))):
+        settings = Settings(refresh_on_start=False, litellm_url="", database_url=db_url, show_store_url=show)
+        with TestClient(create_app(settings, _repo(db_url))) as c:
+            store = c.get("/v1/sources").json()["store"]
+        assert (store["backend"], store["url"]) == (Store(db_url).backend, expect)
+
+
 def test_history_survives_a_restart(db_url):
     url = db_url
     repo = _repo(url)

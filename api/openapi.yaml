@@ -1505,7 +1505,8 @@ components:
           - type: string
           - type: 'null'
           title: Url
-          description: The database, without its password.
+          description: The database, without its password. Only when the deployment turns it on (WEATHERTOP_SHOW_STORE_URL);
+            otherwise null.
         open:
           type: boolean
           title: Open
