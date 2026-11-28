@@ -1,8 +1,5 @@
 <h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-    <img alt="Weathertop" src="docs/images/logo-light.svg" width="322" height="56">
-  </picture>
+  <img alt="Weathertop" src="docs/images/logo.svg" width="322" height="56">
 </h1>
 
 [![CI](https://github.com/blakemartz/weathertop/actions/workflows/ci.yml/badge.svg)](https://github.com/blakemartz/weathertop/actions/workflows/ci.yml)

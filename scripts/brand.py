@@ -10,7 +10,10 @@ The lockup:
 The site header (ui/src/components/Logo.tsx) uses the same numbers in CSS on live text.
 
 Writes:
-  docs/images/logo-light.svg, docs/images/logo-dark.svg    the README's lockup, for GitHub's two themes
+  docs/images/logo.svg                                      the README's lockup, in a mid grey that reads in both of
+                                                            GitHub's themes (a <picture> switch follows the OS theme,
+                                                            not GitHub's, and can show the wrong one)
+  docs/images/logo-light.svg, docs/images/logo-dark.svg    dark ink for light backgrounds, light ink for dark ones
   ui/public/favicon.svg                                     the mark alone
   ui/public/apple-touch-icon.png                            180 x 180, for iOS and link previews
   ui/public/og-image.png                                    1200 x 630, the link-preview image
@@ -30,6 +33,7 @@ MARK_STROKE = 1.5  # Lucide units, Lucide's own weight
 CAP_PEAK_Y = 6  # the second peak, in Lucide units: its outer edge is on the cap line
 GAP = 0.36  # x cap height
 INK_LIGHT, INK_DARK, MUTED = "#1f2328", "#e6edf3", "#59636e"
+INK_MID = "#6e7781"  # 4.5:1 on white, 4.2:1 on GitHub's dark background
 TAGLINE = "Current and past list prices of AI providers, and the cost of usage."
 FONT_URL = "https://github.com/google/fonts/raw/main/ofl/roboto/Roboto%5Bwdth,wght%5D.ttf"
 MARK_PATH = "m8 3 4 8 5-5 5 15H2L8 3z"  # in Lucide's 24-unit box: x 2..22, y 3..21
@@ -117,7 +121,7 @@ def lockup(font: pathlib.Path, ink: str) -> tuple[str, float, float]:
 def logo_file(font: pathlib.Path, ink: str, theme: str, height: int = 56) -> str:
     body, w, h = lockup(font, ink)
     width = round(height * w / h)  # height: the whole lockup, descender included
-    return (f'<!-- Weathertop for GitHub\'s {theme} theme: scripts/brand.py. Lucide "mountain" (ISC); the name in '
+    return (f'<!-- Weathertop, {theme}: scripts/brand.py. Lucide "mountain" (ISC); the name in '
             f'Roboto Regular outlines (SIL OFL 1.1). -->\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {w:.0f} {h:.0f}" '
             f'role="img" aria-label="Weathertop">{body}</svg>\n')
@@ -139,8 +143,9 @@ def render_png(html: str, out: pathlib.Path, width: int, height: int) -> None:
 
 def main() -> None:
     var, regular = font_files()
-    (ROOT / "docs/images/logo-light.svg").write_text(logo_file(regular, INK_LIGHT, "light"))
-    (ROOT / "docs/images/logo-dark.svg").write_text(logo_file(regular, INK_DARK, "dark"))
+    (ROOT / "docs/images/logo.svg").write_text(logo_file(regular, INK_MID, "for either background"))
+    (ROOT / "docs/images/logo-light.svg").write_text(logo_file(regular, INK_LIGHT, "for light backgrounds"))
+    (ROOT / "docs/images/logo-dark.svg").write_text(logo_file(regular, INK_DARK, "for dark backgrounds"))
 
     dark_css = "<style>@media (prefers-color-scheme: dark) { svg { stroke: #fff; } }</style>"
     (ROOT / "ui/public/favicon.svg").write_text(

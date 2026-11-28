@@ -78,7 +78,7 @@ instead. The API's `/docs` and `/redoc` redirect to `/learn/reference`.
   peak is at the W's cap height and its base on the baseline, so the summit rises above the cap line; the
   name is in the regular weight, and the W starts 0.36 x the cap height after the mark.
   `components/Logo.tsx` applies them to the header's live text; `scripts/brand.py` draws everything else from
-  them: the README's logos, `favicon.svg`, `apple-touch-icon.png` and the link-preview image `og-image.png`
+  them: the logos in `docs/images/` (the README uses the mid-grey `logo.svg`, which reads in both of GitHub's themes), `favicon.svg`, `apple-touch-icon.png` and the link-preview image `og-image.png`
   (the name in Roboto Regular outlines). Change the numbers in both, then rerun the script.
 - **Link previews** use Open Graph tags in `index.html`. Their URLs must be absolute, so the UI server fills in
   the origin each page was asked for (`ui.py`).
