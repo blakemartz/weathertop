@@ -87,14 +87,14 @@ function OneWorkload() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Workload</CardTitle>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-3" onSubmit={submit}>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <form className="grid grid-cols-1 gap-3" onSubmit={submit}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Provider">
                 <Select value={provider} onChange={(e) => { setProvider(e.target.value); setModel(""); }}>
                   {providers.data?.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -115,7 +115,7 @@ function OneWorkload() {
                 </Select>
               </Field>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {BUCKETS.map((b) => (
                 <Field key={b} label={`${dimensionLabel(b)} tokens`}>
                   <TextInput inputMode="numeric" pattern="\d*" value={usage[b] ?? ""} onChange={(e) => setUsage({ ...usage, [b]: e.target.value.replace(/\D/g, "") })} placeholder="0" />
@@ -128,7 +128,7 @@ function OneWorkload() {
           </form>
         </CardContent>
       </Card>
-      <div className="grid content-start gap-4">
+      <div className="grid grid-cols-1 content-start gap-4">
         {estimate.isError && <ErrorNotice error={estimate.error} />}
         {item && <ItemResult item={item} />}
         <ApiCall request={request} response={estimate.data} />
@@ -197,7 +197,7 @@ function Batch() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <p className="max-w-3xl text-sm text-muted-foreground">
         One usage record per row. Columns: <code>id</code>, <code>provider</code>, <code>model</code> (any id the model
         matches), <code>timestamp</code> (the day it happened), the price-variant columns <code>processing</code>,{" "}
@@ -214,7 +214,7 @@ function Batch() {
           <DownloadIcon aria-hidden="true" /> Template
         </Button>
       </div>
-      <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+      <label className="grid grid-cols-1 gap-1 text-xs font-medium text-muted-foreground">
         Records
         <textarea
           className="min-h-48 rounded-md border bg-background p-3 font-mono text-xs text-foreground"

@@ -128,7 +128,7 @@ export function RatesPage() {
       ) : rates.isError ? (
         <ErrorNotice error={rates.error} />
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
               {rows.length} of {rates.data.rates.length} models

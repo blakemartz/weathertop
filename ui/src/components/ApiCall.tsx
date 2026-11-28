@@ -32,7 +32,7 @@ export function ApiCall({ request, response, label = "Show the API call" }: {
   }, [open, response]);
 
   return (
-    <details className="group rounded-lg border bg-muted/30 text-sm" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="group min-w-0 rounded-lg border bg-muted/30 text-sm" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-muted-foreground hover:text-foreground">
         <CodeIcon className="size-4" aria-hidden="true" />
         <span className="shrink-0 whitespace-nowrap">{label}</span>
@@ -44,7 +44,7 @@ export function ApiCall({ request, response, label = "Show the API call" }: {
         <div className="border-t px-3 py-3">
           <Tabs defaultValue="curl">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <TabsList>
+              <TabsList className="max-w-full flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto">
                 {LANGUAGES.map((l) => (
                   <TabsTrigger key={l.id} value={l.id}>
                     {l.label}

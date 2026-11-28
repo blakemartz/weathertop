@@ -9,7 +9,7 @@ export function ErrorNotice({ error, title = "Something went wrong" }: { error: 
   return (
     <div role="alert" className="flex gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
       <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-      <div className="grid gap-1">
+      <div className="grid grid-cols-1 gap-1">
         <p className="font-medium">{notReady ? "The rates are still loading" : title}</p>
         <p>{notReady ? "Weathertop has just started and is reading its sources. Try again in a minute." : message}</p>
         {error instanceof ApiError && error.code !== "not_ready" && (

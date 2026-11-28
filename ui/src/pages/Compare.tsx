@@ -61,12 +61,12 @@ export function ComparePage() {
   }));
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader
         title="Compare"
         description="The same workload priced on several models, at the list prices of one day. The same model can cost differently by provider: Claude through Vertex AI is priced by Google."
       />
-      <div className="grid gap-4 rounded-lg border p-4">
+      <div className="grid grid-cols-1 gap-4 rounded-lg border p-4">
         <div className="flex flex-wrap items-end gap-3">
           {(
             [

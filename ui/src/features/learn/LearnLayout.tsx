@@ -9,9 +9,9 @@ const link = ({ isActive }: { isActive: boolean }) =>
 
 export function LearnLayout() {
   return (
-    <div className="grid gap-8 md:grid-cols-[12rem_1fr]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[12rem_minmax(0,1fr)]">
       <nav aria-label="Docs" className="md:sticky md:top-4 md:self-start">
-        <ul className="grid gap-0.5">
+        <ul className="grid grid-cols-1 gap-0.5">
           {LEARN_PAGES.map((p) => (
             <li key={p.slug}>
               <NavLink to={p.slug ? `/learn/${p.slug}` : "/learn"} end className={link}>{p.title}</NavLink>

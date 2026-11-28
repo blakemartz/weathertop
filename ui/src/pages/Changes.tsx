@@ -63,7 +63,7 @@ export function ChangesPage() {
           <Link className="text-primary hover:underline" to="/">overview</Link> under "Coming up".
         </p>
       ) : (
-        <ol className="grid gap-3">
+        <ol className="grid grid-cols-1 gap-3">
           {q.data.changes.map((c) => (
             <li key={c.id} className="rounded-lg border p-4 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

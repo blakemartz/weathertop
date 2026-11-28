@@ -23,8 +23,8 @@ export function Overview() {
   usePageTitle("AI rate cards");
   const providers = useApi<ProviderList>(PROVIDERS);
   return (
-    <div className="grid gap-10">
-      <section className="grid gap-3">
+    <div className="grid grid-cols-1 gap-10">
+      <section className="grid grid-cols-1 gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">AI rate cards, from the providers' own pages</h1>
         <p className="max-w-3xl text-muted-foreground">
           Current and past list prices for OpenAI, Anthropic, Gemini, Vertex AI (including Claude on Vertex), GitHub
@@ -41,7 +41,7 @@ export function Overview() {
         </div>
       </section>
 
-      <section className="grid gap-3" aria-labelledby="providers">
+      <section className="grid grid-cols-1 gap-3" aria-labelledby="providers">
         <div className="flex items-end justify-between gap-4">
           <h2 id="providers" className="text-lg font-semibold">Providers</h2>
           <Freshness meta={providers.data?.meta} />
@@ -51,7 +51,7 @@ export function Overview() {
         ) : providers.isError ? (
           <ErrorNotice error={providers.error} />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {providers.data.providers.map((p) => (
               <Link key={p.id} to={`/rates?provider=${p.id}`} className="rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
                 <Card className="h-full transition-colors hover:border-primary/50">
@@ -61,7 +61,7 @@ export function Overview() {
                       {p.fallback ? <Badge variant="destructive">Fallback</Badge> : <Badge variant="secondary">Own source</Badge>}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="grid gap-1 text-sm text-muted-foreground">
+                  <CardContent className="grid grid-cols-1 gap-1 text-sm text-muted-foreground">
                     <p>
                       <span className="font-medium text-foreground">{p.models}</span> models
                     </p>
@@ -76,7 +76,7 @@ export function Overview() {
         <ApiCall request={PROVIDERS} response={providers.data} />
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <Scheduled />
         <Recent />
       </div>
@@ -87,7 +87,7 @@ export function Overview() {
 function Scheduled() {
   const q = useApi<ScheduledList>(SCHEDULED);
   return (
-    <section className="grid content-start gap-3" aria-labelledby="scheduled">
+    <section className="grid grid-cols-1 content-start gap-3" aria-labelledby="scheduled">
       <h2 id="scheduled" className="flex items-center gap-2 text-lg font-semibold">
         <CalendarClockIcon className="size-5" aria-hidden="true" /> Coming up
       </h2>
@@ -98,7 +98,7 @@ function Scheduled() {
       ) : q.data.scheduled.length === 0 ? (
         <p className="text-sm text-muted-foreground">No announced price changes.</p>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {q.data.scheduled.slice(0, 8).map((s) => (
             <li key={`${s.provider}/${s.model}/${s.effective_from}`} className="rounded-lg border p-3 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -122,7 +122,7 @@ function Scheduled() {
 function Recent() {
   const q = useApi<ChangeList>(RECENT);
   return (
-    <section className="grid content-start gap-3" aria-labelledby="recent">
+    <section className="grid grid-cols-1 content-start gap-3" aria-labelledby="recent">
       <h2 id="recent" className="flex items-center gap-2 text-lg font-semibold">
         <HistoryIcon className="size-5" aria-hidden="true" /> Recent changes
       </h2>
@@ -136,7 +136,7 @@ function Recent() {
           here as they happen.
         </p>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {q.data.changes.map((c) => (
             <li key={c.id} className="rounded-lg border p-3 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -42,7 +42,7 @@ export function ModelPage() {
 
   const v = rate.version;
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader
         title={rate.model_name ?? rate.model}
         description={
@@ -59,7 +59,7 @@ export function ModelPage() {
         </div>
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Prices {asOf ? `on ${formatDay(asOf)}` : "today"}</CardTitle>
@@ -99,7 +99,7 @@ export function ModelPage() {
               </TableBody>
             </Table>
             {v.variants && v.variants.length > 0 && (
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <h3 className="text-sm font-medium">Variants</h3>
                 <p className="text-xs text-muted-foreground">
                   Send these as <code>price_context</code> in an estimate. Only the prices that differ are listed.
@@ -120,7 +120,7 @@ export function ModelPage() {
               </div>
             )}
             {rate.notes && rate.notes.length > 0 && (
-              <div className="grid gap-1">
+              <div className="grid grid-cols-1 gap-1">
                 <h3 className="text-sm font-medium">What the provider's page says</h3>
                 <ul className="list-disc pl-5 text-xs text-muted-foreground">
                   {rate.notes.map((n) => (
@@ -281,7 +281,7 @@ function ModelChanges({ provider, model }: { provider: string; model: string }) 
   const req: ApiRequest = { method: "GET", path: "/v1/changes", query: { provider, model, order: "desc", limit: 20 } };
   const q = useApi<ChangeList>(req);
   return (
-    <section className="grid gap-3" aria-labelledby="model-changes">
+    <section className="grid grid-cols-1 gap-3" aria-labelledby="model-changes">
       <h2 id="model-changes" className="text-lg font-semibold">Changes seen</h2>
       {q.isPending ? (
         <Loading rows={2} />
@@ -292,7 +292,7 @@ function ModelChanges({ provider, model }: { provider: string; model: string }) 
           None since Weathertop started reading this provider's page. <Link className="text-primary hover:underline" to="/learn/concepts">What counts as a change</Link>
         </p>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {q.data.changes.map((c) => (
             <li key={c.id} className="rounded-lg border p-3 text-sm">
               <Badge variant="outline">{KIND_LABEL[c.kind] ?? c.kind}</Badge>{" "}

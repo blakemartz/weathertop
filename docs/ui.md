@@ -101,7 +101,7 @@ checking pages in a browser, use a fresh profile: a reused headless Chrome profi
 - **OpenAPI examples:** examples on every operation and model, and tag descriptions. The reference renders
   whatever the document has.
 - **`ETag` and `Cache-Control` on the API's GETs.** TanStack Query caches for a minute meanwhile.
-- **A phone-width check.** The layout is responsive but hasn't been checked on a phone.
 - **An accessibility audit** (axe or Lighthouse). The pages are built to WCAG 2.2 AA but not audited.
-- **A browser end-to-end test** (Playwright).
+- **A browser end-to-end test** (Playwright), including a check that no page scrolls sideways at phone widths
+  (320 to 414 px).
 - **Sign-in.** If the API gains authentication, the UI server is where a session would live.

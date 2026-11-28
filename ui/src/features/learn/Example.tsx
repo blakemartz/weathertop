@@ -54,7 +54,7 @@ export function Example({ name }: { name: ExampleName }) {
       </Tabs>
       {result?.error !== undefined && <ErrorNotice error={result.error} title="The call failed" />}
       {result?.body !== undefined && (
-        <div className="grid gap-1">
+        <div className="grid grid-cols-1 gap-1">
           <p className="text-xs font-medium text-muted-foreground">Response</p>
           <CodeBlock code={JSON.stringify(result.body, null, 2).slice(0, 12_000)} />
         </div>

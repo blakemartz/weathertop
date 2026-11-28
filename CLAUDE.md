@@ -104,8 +104,10 @@ shared, so run them only when the user asks. `check` and `render` are read-only.
     checks the build). Node is pinned (`scripts/tools.sh`). Keep heavy libraries in lazy chunks, as Recharts is.
   - Colours are CSS variables (`ui/src/index.css`) with one neutral brand colour. A deployment's own go in its
     `/branding/theme.css` (`WEATHERTOP_UI_BRANDING_DIR`), never in the app.
-  - A layout `grid` that holds a table or code needs explicit columns (`grid-cols-1`, `minmax(0, …)`), or long
-    content widens it. Check pages in a browser with a fresh profile.
+  - No page scrolls sideways at phone widths (320 px up). A layout `grid` needs explicit columns (`grid-cols-1`,
+    `minmax(0, …)`, never a bare `1fr`), or its widest content widens the page. A table that can be wider than a
+    phone scrolls in its own box (`Table` does; a plain `<table>` needs `block overflow-x-auto`), and a flex item
+    that holds code needs `min-w-0`. Check pages in a browser with a fresh profile.
 - **Storage:**
   - Change the schema only by adding a step to `migrations.STEPS`; never edit a released step. Keep the table
     declarations in `store.py` in step (`tests/test_store.py` checks).

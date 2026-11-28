@@ -40,7 +40,7 @@ export default function Reference() {
 
   const tags = [...new Set(ops.map((o) => o.op.tags?.[0] ?? "other"))];
   return (
-    <div className="grid gap-8 xl:grid-cols-[1fr_14rem]">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_14rem]">
       <div className="min-w-0">
         <h1 className="text-3xl font-semibold tracking-tight">{doc.data.info.title} API reference</h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">{doc.data.info.summary}</p>
@@ -54,7 +54,7 @@ export default function Reference() {
         {tags.map((tag) => (
           <section key={tag} aria-labelledby={`tag-${tag}`} className="mt-10">
             <h2 id={`tag-${tag}`} className="mb-4 text-xl font-semibold capitalize">{tag}</h2>
-            <div className="grid gap-6">
+            <div className="grid grid-cols-1 gap-6">
               {ops.filter((o) => (o.op.tags?.[0] ?? "other") === tag).map((o) => (
                 <OperationView key={`${o.method} ${o.path}`} doc={doc.data} method={o.method} path={o.path} op={o.op} />
               ))}
@@ -63,7 +63,7 @@ export default function Reference() {
         ))}
         <section aria-labelledby="schemas" className="mt-12">
           <h2 id="schemas" className="mb-4 text-xl font-semibold">Schemas</h2>
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-3">
             {Object.entries(doc.data.components?.schemas ?? {}).map(([name, schema]) => (
               <details key={name} id={`schema-${name}`} className="rounded-lg border p-3">
                 <summary className="cursor-pointer font-mono text-sm font-medium">{name}</summary>
@@ -75,7 +75,7 @@ export default function Reference() {
         </section>
       </div>
       <nav aria-label="Operations" className="hidden xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-auto">
-        <ul className="grid gap-0.5 text-xs">
+        <ul className="grid grid-cols-1 gap-0.5 text-xs">
           {ops.map((o) => (
             <li key={`${o.method} ${o.path}`}>
               <a className="flex gap-2 rounded px-1 py-0.5 hover:bg-accent" href={`#${operationAnchor(o.method, o.path)}`}>
@@ -160,7 +160,7 @@ function SchemaView({ doc, schema, depth = 0 }: { doc: OpenApi; schema: Schema |
   if (!s?.properties) return null;
   const required = new Set(s.required ?? []);
   return (
-    <table className="mt-2 w-full text-sm">
+    <table className="mt-2 block w-full overflow-x-auto text-sm">
       <tbody>
         {Object.entries(s.properties).map(([name, prop]) => {
           const inner = resolve(doc, prop.type === "array" ? prop.items : (prop.anyOf?.find((v) => v.$ref) ?? prop));
@@ -204,14 +204,14 @@ function OperationView({ doc, method, path, op }: { doc: OpenApi; method: string
     <article id={operationAnchor(method, path)} className="scroll-mt-4 rounded-xl border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("rounded px-1.5 py-0.5 font-mono text-xs font-semibold uppercase", METHOD_STYLE[method] ?? "bg-muted")}>{method}</span>
-        <code className="font-mono text-sm font-medium">{path}</code>
+        <code className="min-w-0 font-mono text-sm font-medium break-all">{path}</code>
       </div>
       <h3 className="mt-2 font-medium">{op.summary}</h3>
       {op.description && <p className="mt-1 text-sm text-muted-foreground"><Inline text={op.description} /></p>}
       {params.length > 0 && (
         <>
           <h4 className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Parameters</h4>
-          <table className="mt-1 w-full text-sm">
+          <table className="mt-1 block w-full overflow-x-auto text-sm">
             <tbody>
               {params.map((p) => (
                 <tr key={`${p.in}-${p.name}`} className="border-t align-top">
@@ -310,11 +310,11 @@ function TryIt({ method, path, params, hasBody, doc, bodySchema }: {
   return (
     <details className="mt-4 rounded-lg border bg-muted/30">
       <summary className="cursor-pointer px-3 py-2 text-sm text-muted-foreground hover:text-foreground">Try it</summary>
-      <form className="grid gap-3 border-t p-3" onSubmit={run}>
+      <form className="grid grid-cols-1 gap-3 border-t p-3" onSubmit={run}>
         {params.length > 0 && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {params.map((p) => (
-              <label key={`${p.in}-${p.name}`} className="grid gap-1 text-xs font-medium text-muted-foreground">
+              <label key={`${p.in}-${p.name}`} className="grid grid-cols-1 gap-1 text-xs font-medium text-muted-foreground">
                 <span>
                   <code>{p.name}</code> ({p.in}){p.required ? " *" : ""}
                 </span>
@@ -329,7 +329,7 @@ function TryIt({ method, path, params, hasBody, doc, bodySchema }: {
           </div>
         )}
         {hasBody && (
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+          <label className="grid grid-cols-1 gap-1 text-xs font-medium text-muted-foreground">
             Body (JSON)
             <textarea className="min-h-40 rounded-md border bg-background p-2 font-mono text-xs text-foreground" value={body} onChange={(e) => setBody(e.target.value)} spellCheck={false} />
           </label>

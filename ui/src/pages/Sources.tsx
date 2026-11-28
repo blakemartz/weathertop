@@ -15,7 +15,7 @@ export function SourcesPage() {
   const q = useApi<SourceList>(SOURCES, { refetchInterval: 60_000 });
   const drift = useApi<Drift>(DRIFT);
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader
         title="Sources"
         description="Where the prices come from and how healthy each source is. Primary sources are the providers' own pages; genai-prices supplies history before them, and genai-prices and LiteLLM are cross-checked."
@@ -76,7 +76,7 @@ export function SourcesPage() {
             <CardHeader>
               <CardTitle className="text-base">The store</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-1 text-sm">
+            <CardContent className="grid grid-cols-1 gap-1 text-sm">
               <p>
                 <Badge variant={q.data.store.open ? "secondary" : q.data.store.backend === "memory" ? "outline" : "destructive"}>
                   {q.data.store.backend === "memory" ? "In memory" : q.data.store.open ? "Connected" : "Unreachable"}
@@ -95,7 +95,7 @@ export function SourcesPage() {
       )}
       <ApiCall request={SOURCES} response={q.data} />
 
-      <section className="grid gap-3" aria-labelledby="drift">
+      <section className="grid grid-cols-1 gap-3" aria-labelledby="drift">
         <h2 id="drift" className="text-lg font-semibold">Where others disagree</h2>
         <p className="max-w-3xl text-sm text-muted-foreground">
           genai-prices and LiteLLM compared with the providers' own prices today. A disagreement usually means a
