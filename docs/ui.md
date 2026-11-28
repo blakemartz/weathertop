@@ -74,8 +74,9 @@ instead. The API's `/docs` and `/redoc` redirect to `/learn/reference`.
   that follow the browser's preference. A deployment's own colours go in its `/branding/theme.css`
   (`WEATHERTOP_UI_BRANDING_DIR`), which the page loads after the app's stylesheet, with no rebuild. They never
   go in the app.
-- **The logo has one set of proportions.** The mark (Lucide "mountain") is the cap height of the W and stands
-  on the baseline, its line is 0.13 x the cap height, and the W starts 0.36 x the cap height after it.
+- **The logo has one set of proportions.** The mark is Lucide "mountain" at Lucide's own line weight; its second
+  peak is at the W's cap height and its base on the baseline, so the summit rises above the cap line, and the
+  W starts 0.36 x the cap height after it.
   `components/Logo.tsx` applies them to the header's live text; `scripts/brand.py` draws everything else from
   them: the README's logos, `favicon.svg`, `apple-touch-icon.png` and the link-preview image `og-image.png`
   (the name in Roboto SemiBold outlines). Change the numbers in both, then rerun the script.

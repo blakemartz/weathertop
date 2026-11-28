@@ -1,8 +1,9 @@
 """The brand assets, from one set of proportions: the mountain mark and the name "Weathertop".
 
 The lockup:
-- The mark (Lucide "mountain", ISC license) is exactly the cap height of the W, its flat base on the baseline.
-- Its line is MARK_STROKE x the cap height, the weight of the W's diagonals.
+- The mark is Lucide "mountain" (ISC license) as drawn, at Lucide's own line weight (1.5 in its 24-unit box).
+- Its second peak is at the cap height of the W and its flat base on the baseline (both by the line's outer
+  edge); the summit rises above the cap line.
 - The W's ink starts GAP x the cap height after the mark's ink.
 - The name is Roboto SemiBold (SIL OFL 1.1), drawn as outlines so it looks the same everywhere.
 
@@ -25,7 +26,8 @@ import os
 import pathlib
 import urllib.request
 
-MARK_STROKE = 0.13  # x cap height
+MARK_STROKE = 1.5  # Lucide units, Lucide's own weight
+CAP_PEAK_Y = 6  # the second peak, in Lucide units: its outer edge is on the cap line
 GAP = 0.36  # x cap height
 INK_LIGHT, INK_DARK, MUTED = "#1f2328", "#e6edf3", "#59636e"
 TAGLINE = "Current and past list prices of AI providers, and the cost of usage."
@@ -36,11 +38,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORK = ROOT / ".run" / "brand"
 
 
-def mark_geometry(stroke: float = MARK_STROKE) -> tuple[float, tuple[float, float, float, float]]:
-    """The mark's stroke width and its stroked bounds (x, y, w, h) in Lucide units, for a line that is
-    `stroke` x its own outer height."""
-    s = 18 * stroke / (1 - stroke)
+def mark_geometry(s: float = MARK_STROKE) -> tuple[float, tuple[float, float, float, float]]:
+    """The mark's stroke width and its stroked bounds (x, y, w, h) in Lucide units."""
     return s, (2 - s / 2, 3 - s / 2, 20 + s, 18 + s)
+
+
+def cap_span(s: float = MARK_STROKE) -> float:
+    """Lucide units from the cap line (the second peak's outer edge) to the baseline (the base's outer edge)."""
+    return (21 + s / 2) - (CAP_PEAK_Y - s / 2)
 
 
 def mark_svg(ink: str, size: float | None = None, extra: str = "") -> str:
@@ -97,12 +102,15 @@ def lockup(font: pathlib.Path, ink: str) -> tuple[str, float, float]:
         x += pos.x_advance
 
     s, (mx, my, mw, mh) = mark_geometry()
-    k = cap / mh
+    k = cap / cap_span()
+    over = (CAP_PEAK_Y - s / 2 - my) * k  # how far the summit rises above the cap line
     shift = mw * k + GAP * cap - lsb
-    body = (f'<g transform="scale({k:.5f}) translate({-mx:.4f} {-my:.4f})" fill="none" stroke="{ink}" '
-            f'stroke-width="{s:.4f}" stroke-linecap="round" stroke-linejoin="round"><path d="{MARK_PATH}"/></g>'
-            f'<path transform="translate({shift:.2f} 0)" fill="{ink}" d="{pen.getCommands()}"/>')
-    return body, shift + right, cap - bottom
+    body = (f'<g transform="translate(0 {over:.2f})">'
+            f'<g transform="scale({k:.5f}) translate({-mx:.4f} {-(CAP_PEAK_Y - s / 2):.4f})" fill="none" '
+            f'stroke="{ink}" stroke-width="{s:.4f}" stroke-linecap="round" stroke-linejoin="round">'
+            f'<path d="{MARK_PATH}"/></g>'
+            f'<path transform="translate({shift:.2f} 0)" fill="{ink}" d="{pen.getCommands()}"/></g>')
+    return body, shift + right, over + cap - bottom
 
 
 def logo_file(font: pathlib.Path, ink: str, theme: str, height: int = 56) -> str:
@@ -157,8 +165,9 @@ def main() -> None:
         f'{TAGLINE}</p></body>',
         ROOT / "ui/public/og-image.png", 1200, 630)
 
-    print(f"mark: stroke {s:.4f} in a {mw:.4f} x {mh:.4f} box (viewBox from {2 - s / 2:.4f} {3 - s / 2:.4f})")
-    print(f"header: mark height = cap height, width = {mw / mh:.4f} x cap height, gap {GAP} x cap height")
+    print(f"mark: stroke {s} in a {mw} x {mh} box (viewBox {2 - s / 2} {3 - s / 2} {mw} {mh})")
+    print(f"header: mark height {mh / cap_span():.4f} x cap height, width {mw / cap_span():.4f} x cap height, "
+          f"base on the baseline, gap {GAP} x cap height")
 
 
 if __name__ == "__main__":
