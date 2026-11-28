@@ -7,7 +7,7 @@ info:
     it came from, so the history of the providers'' own prices grows from the day each was first observed (`basis: observed`),
     and GET /v1/changes lists what changed. History before that comes from genai-prices and is labelled (`basis: secondary`).
     genai-prices and LiteLLM are cross-checked live (GET /v1/drift). Prices are decimal strings in USD.'
-  version: 0.1.0
+  version: dev
 paths:
   /v1/providers:
     get:

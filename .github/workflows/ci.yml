@@ -12,16 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
-      - name: The release tag matches the version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          want=${GITHUB_REF_NAME#v}
-          for got in "$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)" \
-                     "$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/weathertop/__init__.py)" \
-                     "$(sed -n 's/^  "version": "\(.*\)",/\1/p' ui/package.json)" \
-                     "$(sed -n 's/^  version: //p' api/openapi.yaml)"; do
-            [ "$got" = "$want" ] || { echo "::error::tag $GITHUB_REF_NAME, version $got"; exit 1; }
-          done
       - run: scripts/run.sh lint
       - run: scripts/run.sh test --postgres
       - run: scripts/run.sh ui-lint
@@ -54,9 +44,15 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
             type=sha
+      # The version the API reports: 0.2.0 for the tag v0.2.0, else <branch>-<commit>.
+      - id: version
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}"
+          else echo "version=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}-${GITHUB_SHA::12}"; fi >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
           context: .
+          build-args: VERSION=${{ steps.version.outputs.version }}
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}

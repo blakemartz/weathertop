@@ -19,3 +19,5 @@ CLAUDE.local.md
 .site-names
 # Database backups (compose.yaml, the backup service)
 backups/
+# Written by the image build (Dockerfile): the release version
+src/weathertop/_version.py

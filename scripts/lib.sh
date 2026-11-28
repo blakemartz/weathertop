@@ -31,6 +31,8 @@ load_env() {
 image_build() {
   local name=$1 args=() id
   args+=(--build-arg "PYTHON_IMAGE=$PYTHON_BASE_IMAGE" --build-arg "NODE_IMAGE=$NODE_IMAGE")
+  # The version the API reports: the release tag on a release commit, else the nearest tag and commit.
+  args+=(--build-arg "VERSION=$(v=$(git describe --tags --always --dirty 2>/dev/null) && echo "${v#v}" || echo dev)")
   [[ -z $PIP_INDEX_URL ]] || args+=(--build-arg "PIP_INDEX_URL=$PIP_INDEX_URL")
   [[ -z $NPM_CONFIG_REGISTRY ]] || args+=(--build-arg "NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY")
   if [[ -n $EGRESS_CA_BUNDLE ]]; then

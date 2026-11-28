@@ -39,6 +39,9 @@ WORKDIR /app
 COPY --from=deps /deps /deps
 COPY src/weathertop /app/weathertop
 COPY --from=ui /build/ui/dist /app/ui
+# The version the API reports: the release (0.2.0) for a tag, else the branch and commit.
+ARG VERSION=dev
+RUN printf '__version__ = "%s"\n' "$VERSION" > /app/weathertop/_version.py
 # Runs as nobody, with a read-only root filesystem if you like: it writes nothing but /tmp.
 USER 65534:65534
 EXPOSE 8000

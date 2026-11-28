@@ -1,6 +1,6 @@
 [project]
 name = "weathertop"
-version = "0.1.0"
+version = "0.0.0"  # unused: releases are git tags (CONTRIBUTING.md)
 description = "Current and historical AI provider rate cards behind one API"
 requires-python = ">=3.13"
 # Runtime packages; the cluster installs them from runtime/requirements.lock (scripts/run.sh lock).

@@ -21,11 +21,10 @@ scripts/run.sh ui-test && scripts/run.sh ui-lint
 
 ## Releasing
 
-Releases are tags on `main`, `vX.Y.Z`, following semantic versioning.
+A release is a tag on `main`, `vX.Y.Z` (semantic versioning), and the tag is the only place the version is
+written: the image build passes it to the app, which reports it in the API (a checkout reports `dev`).
 
-1. Set the version in `pyproject.toml`, `src/weathertop/__init__.py` and `ui/package.json`, run
-   `scripts/run.sh openapi`, and merge to `main`.
-2. Tag the merge and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. CI checks that the tag matches
-   the version, runs the tests and publishes the image as `X.Y.Z`, `X.Y` and `latest`.
-3. Publish the notes: `gh release create vX.Y.Z --generate-notes`, then edit them to say what changed for
+1. Tag a commit on `main` that CI has passed, and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. CI runs
+   the tests again and publishes the image as `X.Y.Z`, `X.Y` and `latest`.
+2. Publish the notes: `gh release create vX.Y.Z --generate-notes`, then edit them to say what changed for
    people running it (new settings, migrations, anything to do when updating).
