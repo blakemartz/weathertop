@@ -4,60 +4,63 @@
 
 [![CI](https://github.com/blakemartz/weathertop/actions/workflows/ci.yml/badge.svg)](https://github.com/blakemartz/weathertop/actions/workflows/ci.yml)
 
-One API for the current and past list prices ("rate cards") of AI providers, and for the cost of usage at the
-rates in effect on the day it happened.
+**AI prices, straight from the source.**
 
-A provider's pricing page shows today's prices only. Prices change, models are retired, and promotions start
-and end, so the cost of last month's usage can't be read off it. Weathertop reads each provider's own pages,
-keeps every version it sees with the date it took effect, and prices a batch of usage records at the rates of
-each record's own date. It serves this as a JSON API, with a web UI on top.
+Pricing pages only show today's prices. Weathertop reads each AI provider's own pricing pages every hour and
+keeps every price it sees, with the date it took effect. So you can ask what a model costs today, what it cost
+on an earlier day, and what a month of usage came to at the rates of each day it happened.
 
-## Quick start
+- **Current prices** for 8 providers, read from their own pages
+- **Price history**, with when each price started and how that date is known
+- **Cost estimates** for batches of usage records, each at its own day's rates
+- **A change feed**, and prices the providers have announced for later dates
+- **A free public API**, no key needed, and a web UI built on it
 
-A public instance runs at **[weathertop.info](https://weathertop.info)**. To run your own:
+## Try it
+
+The public instance is **[weathertop.info](https://weathertop.info)**. Ask it for a model's prices:
 
 ```sh
-docker compose up -d --build     # the API, the web UI and Postgres; then open http://localhost:8090
-curl -s 'localhost:8090/v1/rates?provider=anthropic&model=claude-opus-4-6'
+curl -s 'https://weathertop.info/v1/rates?provider=anthropic&model=claude-opus-4-6'
 ```
 
-The image is also published as `ghcr.io/blakemartz/weathertop` for amd64 and arm64
-([docs/deployment.md](docs/deployment.md) says how to run it without building).
+Or run your own with Docker (the API, the web UI and Postgres):
+
+```sh
+docker compose up -d --build     # then open http://localhost:8090
+```
+
+You can also run the published image, `ghcr.io/blakemartz/weathertop` (amd64 and arm64), without building;
+[docs/deployment.md](docs/deployment.md) explains how.
 
 ## Providers
 
-Current prices come from the providers' own sources:
-
-| Provider | Id | Primary source |
+| Provider | Id | Read from |
 |---|---|---|
-| OpenAI | `openai` | developers.openai.com pricing + deprecations (markdown) |
-| Anthropic | `anthropic` | platform.claude.com pricing + model deprecations (markdown) |
-| Google Gemini API | `google` | aistudio.google.com pricing (markdown), including Google's announced price changes as scheduled versions. |
-| Google Vertex AI (Agent Platform), Gemini and Claude | `google-vertex` | cloud.google.com/model-garden pricing pages |
-| GitHub Copilot | `github-copilot` | github/docs YAML tables and variables, with git history from 2026-04-27 |
-| Devin | `devin` | docs.devin.ai billing pages and the models page (self-serve and Enterprise rates) |
-| xAI | `xai` | docs.x.ai models and pricing pages (markdown): long context, batch, priority, the US regional endpoint, tools and voice |
-| TypeSafe | `typesafe` | docs.typesafe.ai models page (markdown): Jev's per-input-token price (output is free) and aliases |
+| OpenAI | `openai` | developers.openai.com: pricing and deprecations |
+| Anthropic | `anthropic` | platform.claude.com: pricing and model deprecations |
+| Google Gemini API | `google` | aistudio.google.com: pricing, including announced price changes |
+| Google Vertex AI, Gemini and Claude | `google-vertex` | cloud.google.com: Model Garden pricing |
+| GitHub Copilot | `github-copilot` | GitHub's docs repository, with its git history from 2026-04-27 |
+| Devin | `devin` | docs.devin.ai: billing and models (self-serve and Enterprise rates) |
+| xAI | `xai` | docs.x.ai: models and pricing |
+| TypeSafe | `typesafe` | docs.typesafe.ai: models |
 
-**How prices and history are sourced:**
-- Prices are served from memory and refreshed hourly. Collectors fetch with conditional GETs, and anything unchanged isn't parsed again.
-- **Storage** (`WEATHERTOP_DATABASE_URL`; under Compose and in-cluster, its own Postgres):
-  - Every source document is kept by content hash, and every distinct parse result as a *snapshot*. An unchanged result only moves its snapshot's `last_seen_at`.
-  - A model's history is built from its snapshots: a price that differs from the last one starts on the day it was first seen (`basis: observed`), while dates the provider states, and Copilot's commit dates, are kept as given.
-  - Comparing consecutive snapshots gives the change feed (`GET /v1/changes`).
-  - At startup the history is rebuilt from the database before the first collection, so the service is ready at once and nothing is lost on a restart. If the database is down, the service serves from the live sources and writes once it's back.
-  - Without `WEATHERTOP_DATABASE_URL` the same history is kept in memory, from the process's start.
-- [pydantic/genai-prices](https://github.com/pydantic/genai-prices) supplies history from before our own coverage, and a provider's prices while its own source hasn't loaded yet (`/v1/providers` shows it as `fallback`).
-- Every version says where its prices come from (`source`) and how its start date is known (`basis`):
-  - `published`: the provider states it
-  - `observed`: first seen in a dated copy of the provider's source
-  - `secondary`: from genai-prices
-  - `unknown`
-- genai-prices and LiteLLM are cross-checked live against the providers' prices (`GET /v1/drift`).
-- If a page's layout changes and the collector can't parse it, the last good result stays and `/v1/sources` shows the error.
+## How it works
 
-Design and its rules: [docs/design.md](docs/design.md). The UI: [docs/ui.md](docs/ui.md). Deploying:
-[docs/deployment.md](docs/deployment.md).
+- **Each provider has a collector** that reads its pricing pages every hour. If a page changes in a way the
+  collector doesn't recognise, it keeps the last good prices and reports the error at `/v1/sources` rather
+  than guess.
+- **Every new result is stored** in Postgres, with the pages it came from. A model's history is built from
+  those results, so it grows from the day each price was first seen. Restarts lose nothing.
+- **Every price says where it came from and how its start date is known**: `published` (the provider states
+  it), `observed` (the day Weathertop first saw it), or `secondary`.
+- **Older history** comes from [pydantic/genai-prices](https://github.com/pydantic/genai-prices), which also fills
+  in for a provider whose own pages haven't loaded yet. genai-prices and LiteLLM are cross-checked against the
+  providers' own prices (`/v1/drift`).
+
+The design and its rules are in [docs/design.md](docs/design.md), the UI in [docs/ui.md](docs/ui.md), and
+deploying in [docs/deployment.md](docs/deployment.md).
 
 ## The web UI
 

@@ -27,8 +27,8 @@ export function Overview() {
       <section className="grid grid-cols-1 gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">AI prices, straight from the source.</h1>
         <p className="max-w-3xl text-muted-foreground">
-          Weathertop keeps the full price history of every AI model, read from the providers themselves, so you can price
-          any usage, on any day, accurately. Free, public, no key needed.
+          Weathertop keeps the full price history of every major AI model, read from the providers themselves, so you can
+          price any usage, on any day, accurately. Free public API, no key needed.
         </p>
         <div className="flex flex-wrap gap-3 text-sm">
           <Link className="inline-flex items-center gap-1 font-medium text-primary hover:underline" to="/learn">
