@@ -1,7 +1,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-    <img alt="Weathertop" src="docs/images/logo-light.svg" width="320" height="64">
+    <img alt="Weathertop" src="docs/images/logo-light.svg" width="379" height="56">
   </picture>
 </h1>
 

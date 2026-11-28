@@ -9,6 +9,9 @@
 - **The API on the same origin.** An Ingress can send the API's paths to the API. Where there's none (Compose,
   Kind's port-forward), `api_url` makes this server forward them, so the browser still calls its own origin
   and there's no CORS.
+- **Link previews.** Open Graph needs absolute URLs, and the host is the deployment's own, so index.html says
+  `__WEATHERTOP_ORIGIN__` and `__WEATHERTOP_URL__` and this server fills in the origin the page was asked for
+  (X-Forwarded-Proto, else the connection's scheme, and the Host header) and the page's own URL.
 - **Branding.** The app loads /branding/theme.css after its own stylesheet (ui/src/index.css). With
   `branding_dir` that path is served from the deployment's directory instead of the built default, so a
   deployment restyles the app without rebuilding it. Same origin, so the CSP is unchanged.
@@ -21,6 +24,8 @@ collector process.
 from __future__ import annotations
 
 import contextlib
+import html
+import re
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -28,7 +33,7 @@ import httpx
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -58,6 +63,19 @@ def _is_api(path: str) -> bool:
     return any(path == p or path.startswith(p + "/") for p in API_PATHS)
 
 
+_HOST = re.compile(r"[A-Za-z0-9.-]+(:[0-9]{1,5})?|\[[0-9A-Fa-f:.]+\](:[0-9]{1,5})?")
+
+
+def _with_origin(page: bytes, scope: Scope) -> bytes:
+    """index.html with its link-preview placeholders filled: the origin asked for, and the page's own URL."""
+    headers = {k.decode().lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+    proto = headers.get("x-forwarded-proto", "").split(",")[0].strip() or scope.get("scheme", "http")
+    host = headers.get("host", "")
+    origin = f"{proto}://{host}" if proto in ("http", "https") and _HOST.fullmatch(host) else ""
+    url = origin + html.escape(scope.get("path", "/"), quote=True)
+    return page.replace(b"__WEATHERTOP_URL__", url.encode()).replace(b"__WEATHERTOP_ORIGIN__", origin.encode())
+
+
 class SPAStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
         try:
@@ -68,8 +86,9 @@ class SPAStaticFiles(StaticFiles):
             response = await super().get_response("index.html", scope)
         if path.startswith("assets/"):
             response.headers["cache-control"] = "public, max-age=31536000, immutable"
-        elif response.media_type == "text/html":
-            response.headers["cache-control"] = "no-cache"
+        elif isinstance(response, FileResponse) and response.media_type == "text/html":
+            page = _with_origin(Path(response.path).read_bytes(), scope)
+            response = Response(page, media_type="text/html", headers={"cache-control": "no-cache"})
         return response
 
 

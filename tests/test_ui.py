@@ -82,3 +82,17 @@ def test_a_deployment_can_replace_the_branding(dist, tmp_path_factory):
         assert "--brand: #7a3ff2" in r.text and r.headers["cache-control"] == "no-cache"
         assert r.headers["content-security-policy"] == CSP
         assert c.get("/branding/nope.css").status_code == 404
+
+
+def test_link_previews_get_the_origin_asked_for(dist):
+    (dist / "index.html").write_text('<meta property="og:url" content="__WEATHERTOP_URL__">'
+                                     '<meta property="og:image" content="__WEATHERTOP_ORIGIN__/og-image.png">')
+    c = TestClient(create_ui_app(dist))
+    page = c.get("/rates", headers={"host": "weathertop.example.com", "x-forwarded-proto": "https"}).text
+    assert 'content="https://weathertop.example.com/rates"' in page
+    assert 'content="https://weathertop.example.com/og-image.png"' in page
+    assert c.get("/", headers={"host": "weathertop.example.com", "x-forwarded-proto": "https"}).headers[
+        "cache-control"] == "no-cache"
+    # A Host that isn't a host name leaves the URLs relative rather than writing it into the page.
+    odd = c.get("/", headers={"host": 'x"><script>', "x-forwarded-proto": "https"}).text
+    assert "<script>" not in odd and 'content="/og-image.png"' in odd

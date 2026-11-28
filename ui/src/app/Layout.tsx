@@ -1,8 +1,8 @@
-import { MountainIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { GitHubMark } from "@/components/GitHubMark";
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const EXPLORE = [
@@ -44,12 +44,11 @@ export function Layout() {
         Skip to content
       </a>
       <header className="border-b">
-        {/* The row is centred in the bar, and its items share the logo's baseline (the icon is centred on its own). */}
+        {/* The row is centred in the bar, and its items share the logo's baseline (the mark stands on it). */}
         <div className="mx-auto flex h-14 max-w-7xl items-center px-4">
           <div className="flex w-full items-baseline gap-6">
-            <Link to="/" className="flex items-baseline gap-2 text-xl font-semibold tracking-tight">
-              <MountainIcon className="size-5 self-center" strokeWidth={1.5} aria-hidden="true" />
-              Weathertop
+            <Link to="/" className="text-xl font-semibold tracking-tight">
+              <Logo />
             </Link>
             <nav aria-label="Explore" className="hidden items-baseline gap-4 md:flex">
               {EXPLORE.map((item) => (
