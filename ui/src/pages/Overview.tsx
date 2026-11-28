@@ -25,11 +25,10 @@ export function Overview() {
   return (
     <div className="grid grid-cols-1 gap-10">
       <section className="grid grid-cols-1 gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">AI rate cards, from the providers' own pages</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">AI prices, straight from the source.</h1>
         <p className="max-w-3xl text-muted-foreground">
-          Current and past list prices for OpenAI, Anthropic, Gemini, Vertex AI (including Claude on Vertex), GitHub
-          Copilot, Devin, xAI and TypeSafe, and the cost of usage at the rates of its date. Every view here is built on
-          the public API: open "Show the API call" under any of them to get the request as code.
+          Weathertop keeps the full price history of every AI model, read from the providers themselves, so you can price
+          any usage, on any day, accurately. Free, public, no key needed.
         </p>
         <div className="flex flex-wrap gap-3 text-sm">
           <Link className="inline-flex items-center gap-1 font-medium text-primary hover:underline" to="/learn">
