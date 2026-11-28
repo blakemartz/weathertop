@@ -29,6 +29,8 @@ SECONDARY_PROVIDER = {
     "anthropic": "anthropic",
     "google": "google",
     "github-copilot": "github-copilot",
+    "xai": "x-ai",
+    "typesafe": "typesafe",
 }
 
 PROVIDER_NAMES = {
@@ -38,6 +40,8 @@ PROVIDER_NAMES = {
     "google-vertex": "Google Vertex AI (Agent Platform)",
     "github-copilot": "GitHub Copilot",
     "devin": "Devin (Cognition)",
+    "xai": "xAI",
+    "typesafe": "TypeSafe",
 }
 
 
@@ -120,7 +124,8 @@ def build(
                 st.fallback = True
                 st.sources.append("genai-prices")
                 st.warnings.append("no primary source has loaded yet: served from genai-prices")
-                providers[pid] = replace(sec_provider, name=PROVIDER_NAMES.get(pid, sec_provider.name))
+                providers[pid] = replace(sec_provider, id=pid, name=PROVIDER_NAMES.get(pid, sec_provider.name),
+                                         models=[replace(m, provider_id=pid) for m in sec_provider.models])
             continue
         merged = []
         for m in models.values():

@@ -15,11 +15,11 @@ from pathlib import Path
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from weathertop import crosscheck, settings  # noqa: E402
+from weathertop import crosscheck, merge, settings  # noqa: E402
 from weathertop.sources import ssl_context  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
-PROVIDERS = {"openai", "anthropic", "google", "github-copilot"}
+PROVIDERS = set(merge.SECONDARY_PROVIDER.values())
 
 
 def main() -> None:
@@ -35,7 +35,8 @@ def main() -> None:
         "# Test fixtures\n\nSnapshots of the live sources, trimmed to our providers, fetched "
         f"{datetime.now(UTC):%Y-%m-%d %H:%M} UTC by `scripts/fixtures.py`. Don't edit by hand.\n\n"
         f"- `genai-prices-v2.json`: {settings.GENAI_PRICES_URL} (providers {', '.join(sorted(PROVIDERS))})\n"
-        f"- `litellm.json`: {settings.LITELLM_URL} (litellm_provider openai, anthropic, gemini)\n"
+        f"- `litellm.json`: {settings.LITELLM_URL} "
+        f"(litellm_provider {', '.join(sorted(crosscheck.LITELLM_PROVIDERS))})\n"
     )
     print("fixtures written to", OUT)
 

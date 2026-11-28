@@ -3,8 +3,8 @@
 Guidance for Claude Code in this repository.
 
 **What this is:** Weathertop, one API for the current and past list prices of AI providers (OpenAI, Anthropic,
-Google Gemini API, Google Vertex AI including Claude on Vertex, GitHub Copilot, Devin), plus the cost of usage
-at the rates of its date, and a web UI on that API.
+Google Gemini API, Google Vertex AI including Claude on Vertex, GitHub Copilot, Devin, xAI, TypeSafe), plus the
+cost of usage at the rates of its date, and a web UI on that API.
 
 **Read first:** [docs/design.md](docs/design.md) (the design and its rules), [docs/ui.md](docs/ui.md) (the
 UI) and [docs/deployment.md](docs/deployment.md) (running and configuring it).

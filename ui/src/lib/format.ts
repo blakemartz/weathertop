@@ -56,6 +56,8 @@ const PROVIDERS: Record<string, string> = {
   "google-vertex": "Vertex AI",
   "github-copilot": "GitHub Copilot",
   devin: "Devin",
+  xai: "xAI",
+  typesafe: "TypeSafe",
 };
 
 export function providerLabel(id: string): string {

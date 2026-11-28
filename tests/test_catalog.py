@@ -7,8 +7,10 @@ from weathertop.units import registry
 
 
 def test_providers_loaded(repo):
-    assert {p.id for p in repo.providers()} == {"openai", "anthropic", "google", "github-copilot"}
-    assert all(len(p.models) > 20 for p in repo.providers())
+    providers = {p.id: p for p in repo.providers()}
+    assert set(providers) == {"openai", "anthropic", "google", "github-copilot", "xai", "typesafe"}
+    assert all(len(p.models) > 20 for pid, p in providers.items() if pid != "typesafe")
+    assert {m.id for m in providers["typesafe"].models} == {"jev-1.13.0", "jev-1.14.0"}
 
 
 def test_history_records_dated_changes(repo):

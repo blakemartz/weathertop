@@ -17,6 +17,6 @@ configMapGenerator:
   - name: weathertop-settings
     namespace: weathertop
     literals:
-      - WEATHERTOP_PROVIDERS=openai,anthropic,google,google-vertex,github-copilot,devin
+      - WEATHERTOP_PROVIDERS=openai,anthropic,google,google-vertex,github-copilot,devin,xai,typesafe
       - WEATHERTOP_REFRESH_SECONDS=3600
       - WEATHERTOP_RETRY_SECONDS=60

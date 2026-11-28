@@ -12,7 +12,7 @@ from decimal import Decimal
 import pytest
 from genai_prices import types as gp_types
 
-from weathertop import pricing
+from weathertop import merge, pricing
 from weathertop.units import registry
 
 from .conftest import fixture_bytes
@@ -52,7 +52,7 @@ def test_estimates_match_genai_prices(repo, their_providers):
     compared = skipped = 0
     mismatches = []
     for provider in repo.providers():
-        theirs = their_providers[provider.id]
+        theirs = their_providers[merge.SECONDARY_PROVIDER[provider.id]]
         for model in provider.models:
             their_model = next(m for m in theirs.models if m.id == model.id)
             for day in DATES:

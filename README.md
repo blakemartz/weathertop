@@ -34,6 +34,8 @@ Current prices come from the providers' own sources:
 | Google Vertex AI (Agent Platform), Gemini and Claude | `google-vertex` | cloud.google.com/model-garden pricing pages |
 | GitHub Copilot | `github-copilot` | github/docs YAML tables and variables, with git history from 2026-04-27 |
 | Devin | `devin` | docs.devin.ai billing pages and the models page (self-serve and Enterprise rates) |
+| xAI | `xai` | docs.x.ai models and pricing pages (markdown): long context, batch, priority, the US regional endpoint, tools and voice |
+| TypeSafe | `typesafe` | docs.typesafe.ai models page (markdown): Jev's per-input-token price (output is free) and aliases |
 
 **How prices and history are sourced:**
 - Prices are served from memory and refreshed hourly. Collectors fetch with conditional GETs, and anything unchanged isn't parsed again.
@@ -101,14 +103,14 @@ curl -s localhost:8090/v1/estimates -H 'content-type: application/json' -d '{"it
   - `cache_read_input_tokens` → `cache_read_tokens`
   - `cache_creation.ephemeral_5m_input_tokens` → `cache_write_tokens`
   - `cache_creation.ephemeral_1h_input_tokens` → `cache_write_1h_tokens`
-- **OpenAI** includes cached tokens in its `input_tokens`:
+- **OpenAI** and **xAI** include cached tokens in their `input_tokens`:
   - send `input_tokens − cached_tokens` as `input_tokens`
   - send `cached_tokens` as `cache_read_tokens`
 - **`price_context`** selects price variants:
   - `{"processing": "batch"}`
   - `{"service_tier": "flex" | "fast" | "ultrafast" | "priority"}`
   - `{"speed": "fast"}` (Anthropic fast mode)
-  - `{"region": "regional"}` (Vertex non-global endpoints, Anthropic US-only inference)
+  - `{"region": "regional"}` (Vertex non-global endpoints, Anthropic US-only inference, xAI's US endpoint)
   - `{"plan": "enterprise"}` (Devin)
 
   Keys combine.

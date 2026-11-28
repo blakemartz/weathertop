@@ -12,13 +12,15 @@ Conventions every collector follows:
   with that start_date and basis "published". Dated copies (git history, archives) give basis "observed".
 - Variants use these `when` keys (document any new one here):
     processing: batch               batch APIs
-    service_tier: flex | fast | ultrafast | priority   OpenAI tiers, Gemini Flex/Priority
+    service_tier: flex | fast | ultrafast | priority   OpenAI tiers, Gemini Flex/Priority, xAI Priority
     speed: fast                     Anthropic fast mode
     region: regional                a regional / data-residency endpoint, priced above global
-                                    (Vertex non-global, Anthropic US-only inference, OpenAI data residency)
+                                    (Vertex non-global, Anthropic US-only inference, OpenAI data residency,
+                                    xAI's US endpoint)
     plan: enterprise                Devin enterprise per-token rates
 - A tier ({base, tiers:[{start, price}]}) switches the WHOLE request to the tier price once its input tokens
-  exceed `start` (Anthropic, Gemini, OpenAI long context all work this way).
+  exceed `start` (Anthropic, Gemini, OpenAI and xAI long context all work this way). A source's "over N" or
+  "> N" is start N; an inclusive "≥ N" (a prompt that reaches N) is start N - 1, as genai-prices writes it.
 - model.id is the provider's API model id (lowercase); aliases carry other ids usage may use (dated snapshot
   ids, Vertex ids). Display names go in model.name.
 - Anything the source says that we can't represent goes in model.notes or the result's warnings, never

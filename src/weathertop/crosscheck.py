@@ -30,7 +30,11 @@ LITELLM_PROVIDERS = {
     "gemini": "google",
     "vertex_ai-language-models": "google-vertex",
     "vertex_ai-anthropic_models": "google-vertex",
+    "xai": "xai",
+    "typesafe": "typesafe",
 }
+# Entry modes priced per token (TypeSafe's Jev is "evaluation"); image, audio and the rest are skipped.
+LITELLM_MODES = (None, "chat", "responses", "completion", "evaluation")
 # LiteLLM per-token field -> our price key
 LITELLM_FIELDS = {
     "input_cost_per_token": "input_mtok",
@@ -73,7 +77,7 @@ def parse_litellm(body: bytes) -> list[ExternalPrice]:
     raw: dict[str, Any] = json.loads(body)
     out = []
     for key, entry in raw.items():
-        if not isinstance(entry, dict) or entry.get("mode") not in (None, "chat", "responses", "completion"):
+        if not isinstance(entry, dict) or entry.get("mode") not in LITELLM_MODES:
             continue
         pid = LITELLM_PROVIDERS.get(entry.get("litellm_provider", ""))
         if pid is None:

@@ -20,12 +20,14 @@ log = logging.getLogger(__name__)
 
 SOURCE_ID = "genai-prices"
 
-# Our display names for genai-prices' provider ids (theirs are kept as our ids).
+# Display names for genai-prices' provider ids (merge.SECONDARY_PROVIDER maps our ids to theirs).
 PROVIDER_NAMES = {
     "openai": "OpenAI",
     "anthropic": "Anthropic",
     "google": "Google (Gemini API)",
     "github-copilot": "GitHub Copilot",
+    "x-ai": "xAI",
+    "typesafe": "TypeSafe",
 }
 
 

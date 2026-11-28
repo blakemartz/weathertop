@@ -46,6 +46,8 @@ PRIMARY_MODULES = [
     "primary_vertex",
     "primary_copilot",
     "primary_devin",
+    "primary_xai",
+    "primary_typesafe",
 ]
 
 

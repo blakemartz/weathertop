@@ -14,6 +14,8 @@ from weathertop import primary_anthropic as pa
 from weathertop import primary_devin as pdv
 from weathertop import primary_google as pg
 from weathertop import primary_openai as po
+from weathertop import primary_typesafe as pt
+from weathertop import primary_xai as px
 from weathertop import serialize
 from weathertop.catalog import Price, PriceEntry
 from weathertop.collector import CollectResult
@@ -35,6 +37,8 @@ COLLECTORS = {
     "vertex-docs": lambda: _collect(pg.VertexCollector(), test_integration.fetch),
     "github-docs-copilot": test_primary_copilot.collect,  # with its git history: dated, observed entries
     "devin-docs": lambda: _collect(pdv.DevinCollector(), test_integration.fetch),
+    "xai-docs": lambda: _collect(px.XaiDocsCollector(), test_integration.fetch),
+    "typesafe-docs": lambda: _collect(pt.TypeSafeDocsCollector(), test_integration.fetch),
 }
 
 

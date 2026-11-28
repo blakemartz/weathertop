@@ -10,7 +10,7 @@ This page describes the design and the rules that hold it together. [ui.md](ui.m
 ## What it serves
 
 - **Providers:** OpenAI, Anthropic, Google Gemini API (`google`), Google Vertex AI including Claude on Vertex
-  (`google-vertex`), GitHub Copilot (`github-copilot`) and Devin (`devin`).
+  (`google-vertex`), GitHub Copilot (`github-copilot`), Devin (`devin`), xAI (`xai`) and TypeSafe (`typesafe`).
 - **Scope: only per-unit list prices.** Prices per token, per request, per search and so on. Subscription and
   seat plans, contract rates and negotiated discounts are not modelled. Every price is in USD.
 - **No authentication.** Everything served is public list-price data.
@@ -53,7 +53,8 @@ served unchanged:
 
 - The last price entry whose `start_date` has passed wins. Days are UTC.
 - Variants override per price key, and the first match wins.
-- A tier switches the whole request to the tier's price once its total input tokens exceed `start`.
+- A tier switches the whole request to the tier's price once its total input tokens exceed `start`. A
+  source's inclusive threshold (xAI's "≥ 200k prompt tokens") is `start` 199999, as genai-prices writes it.
 - Usage is priced at its nearest priced ancestor unit (`units.yml`, vendored from genai-prices): a bucket with
   no price of its own is priced as its parent, such as `input_tokens`.
 
@@ -92,6 +93,8 @@ can fail or drift unnoticed. There is one collector per source (`primary_*.py`, 
 | `vertex-docs` | `google-vertex` | The Vertex AI Model Garden pricing pages (Google's and partner models), HTML |
 | `github-docs-copilot` | `github-copilot` | The pricing YAML files in `github/docs`, and the commit history of the main one |
 | `devin-docs` | `devin` | The models page of Devin's documentation |
+| `xai-docs` | `xai` | The models and pricing pages of xAI's developer docs, as Markdown |
+| `typesafe-docs` | `typesafe` | The models page of TypeSafe's docs (a transposed table, one column per model), as Markdown |
 
 - Sources that announce a future price ("$4.00 starting December 1") yield a `published` entry with that start
   date, served as a scheduled version.

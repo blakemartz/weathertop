@@ -19,7 +19,8 @@ def test_providers(client):
     r = client.get("/v1/providers")
     assert r.status_code == 200
     body = r.json()
-    assert {p["id"] for p in body["providers"]} == {"openai", "anthropic", "google", "github-copilot"}
+    assert {p["id"] for p in body["providers"]} == {"openai", "anthropic", "google", "github-copilot", "xai",
+                                                    "typesafe"}
     assert [m["id"] for m in body["meta"]["sources"]] == ["genai-prices"]
     assert len(body["meta"]["sources"][0]["sha256"]) == 64
     copilot = next(p for p in body["providers"] if p["id"] == "github-copilot")

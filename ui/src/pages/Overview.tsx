@@ -28,8 +28,8 @@ export function Overview() {
         <h1 className="text-3xl font-semibold tracking-tight">AI rate cards, from the providers' own pages</h1>
         <p className="max-w-3xl text-muted-foreground">
           Current and past list prices for OpenAI, Anthropic, Gemini, Vertex AI (including Claude on Vertex), GitHub
-          Copilot and Devin, and the cost of usage at the rates of its date. Every view here is built on the public
-          API: open "Show the API call" under any of them to get the request as code.
+          Copilot, Devin, xAI and TypeSafe, and the cost of usage at the rates of its date. Every view here is built on
+          the public API: open "Show the API call" under any of them to get the request as code.
         </p>
         <div className="flex flex-wrap gap-3 text-sm">
           <Link className="inline-flex items-center gap-1 font-medium text-primary hover:underline" to="/learn">

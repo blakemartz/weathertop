@@ -1871,6 +1871,19 @@
     }
    },
    {
+    "id": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "match": {
+     "equals": "gemini-4-neon"
+    },
+    "price_comments": "Rates published at https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing. The page lists no promotional end date and no cache-write column. Copilot does not charge for cache writes on the Gemini models.",
+    "prices": {
+     "input_mtok": 3,
+     "cache_read_mtok": 0.15,
+     "output_mtok": 15
+    }
+   },
+   {
     "id": "gpt-3.5-turbo",
     "name": "GPT 3.5 Turbo",
     "match": {
@@ -2545,6 +2558,112 @@
     }
    },
    {
+    "id": "gpt-6.2-astra",
+    "name": "GPT-6.2 Astra",
+    "match": {
+     "or": [
+      {
+       "equals": "gpt-6.2-astra"
+      },
+      {
+       "regex": "^gpt-6\\.2-astra-\\d{4}-\\d{2}-\\d{2}$"
+      }
+     ]
+    },
+    "price_comments": "Prompts over 272,000 tokens are billed at the long-context rates.",
+    "prices": {
+     "input_mtok": {
+      "base": 8,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 16
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.4,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.8
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 40,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 60
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "match": {
+     "or": [
+      {
+       "equals": "gpt-6.2-sol"
+      },
+      {
+       "regex": "^gpt-6\\.2-sol-\\d{4}-\\d{2}-\\d{2}$"
+      }
+     ]
+    },
+    "price_comments": "Prompts over 272,000 tokens are billed at the long-context rates.",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 4
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 2.5,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 5
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 15
+       }
+      ]
+     }
+    }
+   },
+   {
     "id": "grok-4.5",
     "name": "Grok 4.5",
     "match": {
@@ -2709,6 +2828,32 @@
      "cache_read_mtok": 0.02,
      "output_mtok": 1.2
     }
+   },
+   {
+    "id": "mai-code-2",
+    "name": "MAI Code 2",
+    "match": {
+     "equals": "mai-code-2"
+    },
+    "price_comments": "Promotional rates published at https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing until May 17, 2027, when they rise to $1.00 input, $0.05 cached input and $5.00 output per 1M tokens.",
+    "prices": {
+     "input_mtok": 0.5,
+     "cache_read_mtok": 0.025,
+     "output_mtok": 2.5
+    }
+   },
+   {
+    "id": "mai-code-2-flash",
+    "name": "MAI Code 2 Flash",
+    "match": {
+     "equals": "mai-code-2-flash"
+    },
+    "price_comments": "Promotional rates published at https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing until May 17, 2027, when they rise to $0.10 input, $0.01 cached input and $0.50 output per 1M tokens.",
+    "prices": {
+     "input_mtok": 0.05,
+     "cache_read_mtok": 0.005,
+     "output_mtok": 0.25
+    }
    }
   ]
  },
@@ -2721,7 +2866,14 @@
   ],
   "api_pattern": "https://(.*\\.)?googleapis\\.com",
   "model_match": {
-   "contains": "gemini"
+   "or": [
+    {
+     "contains": "gemini"
+    },
+    {
+     "starts_with": "genie-"
+    }
+   ]
   },
   "provider_match": {
    "or": [
@@ -4811,6 +4963,45 @@
     ]
    },
    {
+    "id": "gemini-3.5-live-translate-preview",
+    "name": "Gemini 3.5 Live Translate Preview",
+    "description": "Google's low-latency, real-time speech-to-speech translation model for more than 70 languages.",
+    "match": {
+     "equals": "gemini-3.5-live-translate-preview"
+    },
+    "price_comments": "See https://aistudio.google.com/docs/pricing. Input and output are audio, at 25 tokens per second. Google also quotes per-minute prices, which have no unit here; the per-token prices are shown.",
+    "prices": {
+     "input_mtok": 3.5,
+     "output_mtok": 21
+    }
+   },
+   {
+    "id": "gemini-3.5-transcribe",
+    "name": "Gemini 3.5 Transcribe",
+    "description": "Google's speech-to-text model with automatic language detection, speaker diarization, word-level timestamps and custom vocabulary biasing.",
+    "match": {
+     "equals": "gemini-3.5-transcribe"
+    },
+    "price_comments": "See https://aistudio.google.com/docs/pricing. Input is audio and output is text, including thinking tokens. Google also quotes per-minute prices, which have no unit here; the per-token prices are shown.",
+    "prices": {
+     "input_mtok": 2,
+     "output_mtok": 12
+    }
+   },
+   {
+    "id": "gemini-3.5-transcribe-live",
+    "name": "Gemini 3.5 Transcribe Live",
+    "description": "Google's low-latency, real-time speech-to-text model for bidirectional streaming audio transcription over WebSockets.",
+    "match": {
+     "equals": "gemini-3.5-transcribe-live"
+    },
+    "price_comments": "See https://aistudio.google.com/docs/pricing. Input is audio and output is text, including thinking tokens. Google also quotes per-minute prices, which have no unit here; the per-token prices are shown.",
+    "prices": {
+     "input_mtok": 3.5,
+     "output_mtok": 21
+    }
+   },
+   {
     "id": "gemini-3.6-flash",
     "name": "Gemini 3.6 Flash",
     "description": "Google's most intelligent model built for speed, combining frontier intelligence with improved reasoning, coding, and multimodal understanding.",
@@ -5502,6 +5693,73 @@
     ]
    },
    {
+    "id": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "description": "Google's frontier Gemini 4 model for fast end-to-end task completion across complex software engineering, knowledge work, and science workflows, with a 1M-token context window and output of up to 1M tokens.",
+    "match": {
+     "or": [
+      {
+       "equals": "gemini-4-neon"
+      },
+      {
+       "starts_with": "gemini-4-neon-preview"
+      },
+      {
+       "regex": "^gemini-4-neon-\\d"
+      }
+     ]
+    },
+    "context_window": 1048576,
+    "price_comments": "See https://aistudio.google.com/docs/pricing#gemini-4-neon. Standard tier shown. Paid tier only; flat across the 1M context, with no prompt-size tiers, no promotional period and no separate audio input rate. Batch and Flex are half of standard; Priority is 1.8x. Batch, Flex and Priority rates were verified on 2026-11-19, the day after launch; tier history before then is not modelled. Implicit caching only; explicit caching is not supported. Vertex lists a global cache-write rate of $3.75 per 1M tokens effective 2027-01-12 (https://cloud.google.com/vertex-ai/generative-ai/pricing); it is not scheduled here, because this card is shared with the Gemini API, which publishes no cache-write price. Vertex global rates match these figures; multi-region endpoints add a 10% premium and are not encoded. Vertex lists no Flex tier. Grounding is $14 per 1,000 search queries.",
+    "prices": {
+     "input_mtok": 3,
+     "cache_read_mtok": 0.15,
+     "output_mtok": 15,
+     "web_searches_kcount": 14
+    },
+    "price_variants": [
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": 1.5,
+       "cache_read_mtok": 0.075,
+       "output_mtok": 7.5
+      },
+      "constraint": {
+       "start_date": "2026-11-19"
+      }
+     },
+     {
+      "when": {
+       "service_tier": "flex"
+      },
+      "prices": {
+       "input_mtok": 1.5,
+       "cache_read_mtok": 0.075,
+       "output_mtok": 7.5
+      },
+      "constraint": {
+       "start_date": "2026-11-19"
+      }
+     },
+     {
+      "when": {
+       "service_tier": "priority"
+      },
+      "prices": {
+       "input_mtok": 5.4,
+       "cache_read_mtok": 0.27,
+       "output_mtok": 27
+      },
+      "constraint": {
+       "start_date": "2026-11-19"
+      }
+     }
+    ]
+   },
+   {
     "id": "gemini-embedding-001",
     "match": {
      "equals": "gemini-embedding-001"
@@ -5698,6 +5956,20 @@
     }
    },
    {
+    "id": "gemini-omni-1.2-flash",
+    "name": "Gemini Omni 1.2 Flash",
+    "description": "Google's video generation and editing model, generating and editing up to 15 seconds of video with native audio.",
+    "match": {
+     "equals": "gemini-omni-1.2-flash"
+    },
+    "price_comments": "See https://aistudio.google.com/docs/pricing. Input is $1.50 / 1M tokens across text, image and video; output is $9 / 1M tokens for text and $12 / 1M tokens for video, at 5,792 tokens per second of 720p video.",
+    "prices": {
+     "input_mtok": 1.5,
+     "output_mtok": 9,
+     "output_video_mtok": 12
+    }
+   },
+   {
     "id": "gemini-omni-flash-preview",
     "name": "Gemini Omni Flash Preview",
     "description": "Google's video generation and editing model with multimodal input.",
@@ -5776,13 +6048,14 @@
     "match": {
      "equals": "gemini-robotics-er-2-preview"
     },
-    "price_comments": "Rates from https://ai.google.dev/gemini-api/docs/pricing (Gemini Robotics ER 2): input $1 / 1M tokens and output $5 / 1M tokens through 2026-12-31, rising to $2 and $10 from 2027-01-01. Cache reads are implicit only at $0.10 / 1M tokens through 2026-12-31 and $0.20 from 2027-01-01; the engines do not represent the cache storage fee.",
+    "price_comments": "Rates from https://ai.google.dev/gemini-api/docs/pricing (Gemini Robotics ER 2): input $1 / 1M tokens and output $5 / 1M tokens through 2026-12-31, rising to $2 and $10 from 2027-01-01. Cache reads are implicit only at $0.10 / 1M tokens through 2026-12-31 and $0.20 from 2027-01-01; the engines do not represent the cache storage fee. Grounding with Google Search is $14 per 1,000 search requests at both rate levels; the page lists it undated, at the rate shared by all Gemini 3 and newer models, so it is not a rate change. First recorded here on 2026-11-25.",
     "prices": [
      {
       "prices": {
        "input_mtok": 1,
        "cache_read_mtok": 0.1,
-       "output_mtok": 5
+       "output_mtok": 5,
+       "web_searches_kcount": 14
       }
      },
      {
@@ -5792,7 +6065,8 @@
       "prices": {
        "input_mtok": 2,
        "cache_read_mtok": 0.2,
-       "output_mtok": 10
+       "output_mtok": 10,
+       "web_searches_kcount": 14
       }
      }
     ]
@@ -5802,12 +6076,13 @@
     "match": {
      "equals": "gemini-robotics-er-2-streaming-preview"
     },
-    "price_comments": "Rates from https://ai.google.dev/gemini-api/docs/pricing (Gemini Robotics ER 2 Streaming): input $1 / 1M tokens and output $5 / 1M tokens through 2026-12-31, rising to $2 and $10 from 2027-01-01. No context-caching section is published for the streaming endpoint.",
+    "price_comments": "Rates from https://ai.google.dev/gemini-api/docs/pricing (Gemini Robotics ER 2 Streaming): input $1 / 1M tokens and output $5 / 1M tokens through 2026-12-31, rising to $2 and $10 from 2027-01-01. No context-caching section is published for the streaming endpoint. Grounding with Google Search is $14 per 1,000 search requests at both rate levels; the page lists it undated, at the rate shared by all Gemini 3 and newer models, so it is not a rate change. First recorded here on 2026-11-25.",
     "prices": [
      {
       "prices": {
        "input_mtok": 1,
-       "output_mtok": 5
+       "output_mtok": 5,
+       "web_searches_kcount": 14
       }
      },
      {
@@ -5816,7 +6091,8 @@
       },
       "prices": {
        "input_mtok": 2,
-       "output_mtok": 10
+       "output_mtok": 10,
+       "web_searches_kcount": 14
       }
      }
     ]
@@ -5899,6 +6175,20 @@
     "context_window": 262144,
     "price_comments": "Free of charge on the Gemini API with no paid tier, see https://ai.google.dev/gemini-api/docs/pricing. Not offered as Model-as-a-Service on Vertex AI (only Gemma 4 26B is); there it is self-deployed from Model Garden and billed as endpoint compute, so no per-token price applies. The previous rates were imported from OpenRouter, not Google.",
     "prices": {}
+   },
+   {
+    "id": "genie-4",
+    "name": "Genie 4",
+    "description": "Google's real-time interactive world generation model, streaming steerable 24 fps video with synchronized stereo audio on the Interactions API.",
+    "match": {
+     "equals": "genie-4"
+    },
+    "price_comments": "See https://aistudio.google.com/docs/pricing. Input is $1.50 / 1M tokens for text and reference images; output is $9 / 1M tokens for text and $17.50 / 1M tokens for video, at 240 tokens per frame, with the audio included in the video rate. The free tier, Batch, Flex and Priority are not offered.",
+    "prices": {
+     "input_mtok": 1.5,
+     "output_mtok": 9,
+     "output_video_mtok": 17.5
+    }
    }
   ]
  },
@@ -8596,6 +8886,17 @@
     ]
    },
    {
+    "id": "gpt-5.5-cyber-preview",
+    "match": {
+     "equals": "gpt-5.5-cyber-preview"
+    },
+    "prices": {
+     "input_mtok": 12.5,
+     "cache_read_mtok": 1.25,
+     "output_mtok": 75
+    }
+   },
+   {
     "id": "gpt-5.5-pro",
     "name": "GPT-5.5 Pro",
     "description": "Version of GPT-5.5 that produces smarter and more precise responses.",
@@ -9853,16 +10154,162 @@
     ]
    },
    {
+    "id": "gpt-6-astra-healthcare",
+    "match": {
+     "equals": "gpt-6-astra-healthcare"
+    },
+    "price_comments": "Healthcare configurations have no per-model docs page; standard and Fast rates are published in the grouped pricing tables at https://developers.openai.com/api/docs/pricing (verified 2026-11-25). Fast is 2x Standard for input, cached input and output; no cache-write rates are published for this configuration. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start.",
+    "prices": {
+     "input_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 50,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 75
+       }
+      ]
+     }
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 40
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 100,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 150
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gpt-6-astra-law",
+    "match": {
+     "equals": "gpt-6-astra-law"
+    },
+    "prices": {
+     "input_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 50,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 75
+       }
+      ]
+     }
+    }
+   },
+   {
     "id": "gpt-6-cyber",
     "match": {
      "equals": "gpt-6-cyber"
     },
-    "prices": {
-     "input_mtok": 20,
-     "cache_write_mtok": 25,
-     "cache_read_mtok": 2,
-     "output_mtok": 100
-    }
+    "prices": [
+     {
+      "prices": {
+       "input_mtok": 20,
+       "cache_write_mtok": 25,
+       "cache_read_mtok": 2,
+       "output_mtok": 100
+      }
+     },
+     {
+      "constraint": {
+       "start_date": "2026-11-24"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 40
+         }
+        ]
+       },
+       "cache_write_mtok": 25,
+       "cache_read_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 100,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 150
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
    {
     "id": "gpt-6-luna",
@@ -10118,44 +10565,91 @@
     "match": {
      "equals": "gpt-6-rosalind"
     },
-    "prices": {
-     "input_mtok": {
-      "base": 15,
-      "tiers": [
-       {
-        "start": 272000,
-        "price": 30
+    "prices": [
+     {
+      "prices": {
+       "input_mtok": {
+        "base": 15,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 18.75,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 37.5
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 1.5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 3
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 75,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 112.5
+         }
+        ]
        }
-      ]
+      }
      },
-     "cache_write_mtok": {
-      "base": 18.75,
-      "tiers": [
-       {
-        "start": 272000,
-        "price": 37.5
+     {
+      "constraint": {
+       "start_date": "2026-11-24"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 10,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 20
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 12.5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 25
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 1,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 2
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 50,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 75
+         }
+        ]
        }
-      ]
-     },
-     "cache_read_mtok": {
-      "base": 1.5,
-      "tiers": [
-       {
-        "start": 272000,
-        "price": 3
-       }
-      ]
-     },
-     "output_mtok": {
-      "base": 75,
-      "tiers": [
-       {
-        "start": 272000,
-        "price": 112.5
-       }
-      ]
+      }
      }
-    }
+    ]
    },
    {
     "id": "gpt-6-sol",
@@ -10656,6 +11150,78 @@
     ]
    },
    {
+    "id": "gpt-6.1-sol-healthcare",
+    "match": {
+     "equals": "gpt-6.1-sol-healthcare"
+    },
+    "price_comments": "Healthcare configurations have no per-model docs page; standard and Fast rates are published in the grouped pricing tables at https://developers.openai.com/api/docs/pricing (verified 2026-11-25). Fast is 2x Standard for input, cached input and output; no cache-write rates are published for this configuration. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start.",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 4
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 15
+       }
+      ]
+     }
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 8
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
     "id": "gpt-6.1-terra",
     "name": "GPT-6.1 Terra",
     "description": "Fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
@@ -10885,6 +11451,778 @@
          {
           "start": 272000,
           "price": 3.75
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gpt-6.2-astra",
+    "name": "GPT-6.2 Astra",
+    "description": "A frontier reasoning model for coding and professional work.",
+    "match": {
+     "or": [
+      {
+       "equals": "gpt-6.2-astra"
+      },
+      {
+       "regex": "^gpt-6\\.2-astra-\\d{4}-\\d{2}-\\d{2}$"
+      }
+     ]
+    },
+    "context_window": 1050000,
+    "price_comments": "Released 2026-11-17. Announced: 20% off GPT-6 Astra input and output ($8/$40) and 60% off cached input ($0.40). Official rates match. Cache writes are the 30-minute rate (1.25x input); the 12-hour rate (2x input) is not modeled. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start. Batch is 0.5x; fast (formerly priority) is 2x; ultrafast is 3x through 2027-02-28 and 6x from 2027-03-01 Pacific time (applied by UTC date). No Flex rate is published, so flex is not modeled; background completion-window discounts are not modeled. Refs: https://developers.openai.com/api/docs/models/gpt-6.2-astra, https://developers.openai.com/api/docs/pricing, https://developers.openai.com/api/docs/changelog",
+    "prices": {
+     "input_mtok": {
+      "base": 8,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 16
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.4,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.8
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 40,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 60
+       }
+      ]
+     },
+     "web_searches_kcount": 10,
+     "storage_searches_kcount": 2.5
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "default"
+      },
+      "prices": {}
+     },
+     {
+      "when": {
+       "service_tier": "priority"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 16,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 32
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 40
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.8,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 1.6
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 80,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 120
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 16,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 32
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 40
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.8,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 1.6
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 80,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 120
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": "ultrafast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 48,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 96
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 60,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 120
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 2.4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 4.8
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 240,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 360
+         }
+        ]
+       }
+      },
+      "constraint": {
+       "start_date": "2027-03-01"
+      }
+     },
+     {
+      "when": {
+       "service_tier": "ultrafast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 24,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 48
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 30,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 60
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 1.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 2.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 120,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 180
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 8
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 10
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gpt-6.2-astra-healthcare",
+    "match": {
+     "equals": "gpt-6.2-astra-healthcare"
+    },
+    "price_comments": "Healthcare configurations have no per-model docs page; standard and Fast rates are published in the grouped pricing tables at https://developers.openai.com/api/docs/pricing (verified 2026-11-25). Fast is 2x Standard for input, cached input and output; no Fast cache-write rate is published, so Fast cache writes fall back to the Standard rates. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start.",
+    "prices": {
+     "input_mtok": {
+      "base": 8,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 16
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.4,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.8
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 40,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 60
+       }
+      ]
+     }
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 16,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 32
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.8,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 1.6
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 80,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 120
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gpt-6.2-astra-law",
+    "match": {
+     "equals": "gpt-6.2-astra-law"
+    },
+    "prices": {
+     "input_mtok": {
+      "base": 8,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 16
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 20
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.4,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.8
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 40,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 60
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "description": "A reasoning model for text, images, and tool use.",
+    "match": {
+     "or": [
+      {
+       "equals": "gpt-6.2-sol"
+      },
+      {
+       "regex": "^gpt-6\\.2-sol-\\d{4}-\\d{2}-\\d{2}$"
+      }
+     ]
+    },
+    "context_window": 1050000,
+    "price_comments": "Released 2026-11-17. Announced: carries forward GPT-6.1 Sol's rates ($2 input, $0.10 cached input, $10 output). Official rates match. Cache writes are the 30-minute rate (1.25x input); the 12-hour rate (2x input) is not modeled. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start. Batch is 0.5x; fast (formerly priority) is 2x; ultrafast is 3x through 2027-02-28 and 6x from 2027-03-01 Pacific time (applied by UTC date). No Flex rate is published, so flex is not modeled; background completion-window discounts are not modeled. Refs: https://developers.openai.com/api/docs/models/gpt-6.2-sol, https://developers.openai.com/api/docs/pricing, https://developers.openai.com/api/docs/changelog",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 4
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 2.5,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 5
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 15
+       }
+      ]
+     },
+     "web_searches_kcount": 10,
+     "storage_searches_kcount": 2.5
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "default"
+      },
+      "prices": {}
+     },
+     {
+      "when": {
+       "service_tier": "priority"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 8
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 10
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 8
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 10
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": "ultrafast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 12,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 24
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 15,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.6,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 1.2
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 60,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 90
+         }
+        ]
+       }
+      },
+      "constraint": {
+       "start_date": "2027-03-01"
+      }
+     },
+     {
+      "when": {
+       "service_tier": "ultrafast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 6,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 12
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 7.5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 15
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.3,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.6
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 30,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 45
+         }
+        ]
+       }
+      }
+     },
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 2
+         }
+        ]
+       },
+       "cache_write_mtok": {
+        "base": 1.25,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 2.5
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.05,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.1
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 5,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 7.5
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gpt-6.2-sol-healthcare",
+    "match": {
+     "equals": "gpt-6.2-sol-healthcare"
+    },
+    "price_comments": "Healthcare configurations have no per-model docs page; standard and Fast rates are published in the grouped pricing tables at https://developers.openai.com/api/docs/pricing (verified 2026-11-25). Fast is 2x Standard for input, cached input and output; no Fast cache-write rate is published, so Fast cache writes fall back to the Standard rates. Above 272K input tokens, input and cache cost 2x and output 1.5x; tier starts use 272000 because the engines select a tier when token count exceeds start.",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 4
+       }
+      ]
+     },
+     "cache_write_mtok": {
+      "base": 2.5,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 5
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.1,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 0.2
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 10,
+      "tiers": [
+       {
+        "start": 272000,
+        "price": 15
+       }
+      ]
+     }
+    },
+    "price_variants": [
+     {
+      "when": {
+       "service_tier": "fast"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 4,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 8
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 20,
+        "tiers": [
+         {
+          "start": 272000,
+          "price": 30
          }
         ]
        }
@@ -11913,6 +13251,1173 @@
     "prices": {
      "audio_hours": 0.36,
      "input_audio_hours": 0.36
+    }
+   }
+  ]
+ },
+ {
+  "id": "typesafe",
+  "name": "TypeSafe",
+  "pricing_urls": [
+   "https://docs.typesafe.ai/models"
+  ],
+  "api_pattern": "https://api\\.typesafe\\.ai",
+  "price_comments": "TypeSafe bills Jev per input token only; output tokens are free. `jev-latest` and `jev-preview` are aliases that move with releases; each model's `match` follows the Aliases table on https://docs.typesafe.ai/models, which `make typesafe-get` keeps in sync. The `regex` clauses match the served ids OpenRouter returns for each version, such as `typesafe/jev-1.14-20261014`, with or without the `typesafe/` prefix, and the importer keeps them.",
+  "model_match": {
+   "starts_with": "jev-"
+  },
+  "provider_match": {
+   "contains": "typesafe"
+  },
+  "extractors": [
+   {
+    "api_flavor": "default",
+    "root": "usage",
+    "model_path": "model",
+    "mappings": [
+     {
+      "path": "input_tokens",
+      "dest": "input_tokens",
+      "required": true
+     },
+     {
+      "path": "output_tokens",
+      "dest": "output_tokens",
+      "required": true
+     }
+    ]
+   }
+  ],
+  "models": [
+   {
+    "id": "jev-1.13.0",
+    "name": "Jev 1.13.0",
+    "match": {
+     "or": [
+      {
+       "equals": "jev-1.13.0"
+      },
+      {
+       "regex": "^(typesafe/)?jev-1\\.13(-\\d{8})?$"
+      }
+     ]
+    },
+    "context_window": 32000,
+    "prices": {
+     "input_mtok": 0.042
+    }
+   },
+   {
+    "id": "jev-1.14.0",
+    "name": "Jev 1.14.0",
+    "match": {
+     "or": [
+      {
+       "equals": "jev-1.14.0"
+      },
+      {
+       "regex": "^(typesafe/)?jev-1\\.14(-\\d{8})?$"
+      },
+      {
+       "equals": "jev-preview"
+      },
+      {
+       "equals": "jev-latest"
+      }
+     ]
+    },
+    "context_window": 32000,
+    "price_comments": "Available from October 14, 2026. https://docs.typesafe.ai/models lists `jev-1.14.0` at the same $0.042 input rate as every Jev version. The default context limit is 32k for state plus one question, within the 64k per-request limit.",
+    "prices": {
+     "input_mtok": 0.042
+    }
+   }
+  ]
+ },
+ {
+  "id": "x-ai",
+  "name": "X AI",
+  "pricing_urls": [
+   "https://docs.x.ai/docs/models"
+  ],
+  "api_pattern": "https://api\\.x\\.ai",
+  "model_match": {
+   "contains": "grok"
+  },
+  "provider_match": {
+   "equals": "xai"
+  },
+  "extractors": [
+   {
+    "api_flavor": "default",
+    "root": "usage",
+    "model_path": "model",
+    "mappings": [
+     {
+      "path": "prompt_tokens",
+      "dest": "input_tokens",
+      "required": true
+     },
+     {
+      "path": "cached_prompt_text_tokens",
+      "dest": "cache_read_tokens",
+      "required": false
+     },
+     {
+      "path": "reasoning_tokens",
+      "dest": "output_tokens",
+      "required": false
+     },
+     {
+      "path": "reasoning_tokens",
+      "dest": "output_reasoning_tokens",
+      "required": false
+     },
+     {
+      "path": "completion_tokens",
+      "dest": "output_tokens",
+      "required": true
+     }
+    ]
+   },
+   {
+    "api_flavor": "chat",
+    "root": "usage",
+    "model_path": "model",
+    "mappings": [
+     {
+      "path": "prompt_tokens",
+      "dest": "input_tokens",
+      "required": true
+     },
+     {
+      "path": [
+       "prompt_tokens_details",
+       "cached_tokens"
+      ],
+      "dest": "cache_read_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "completion_tokens_details",
+       "audio_tokens"
+      ],
+      "dest": "output_audio_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "completion_tokens_details",
+       "reasoning_tokens"
+      ],
+      "dest": "output_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "completion_tokens_details",
+       "reasoning_tokens"
+      ],
+      "dest": "output_reasoning_tokens",
+      "required": false
+     },
+     {
+      "path": "completion_tokens",
+      "dest": "output_tokens",
+      "required": true
+     }
+    ]
+   },
+   {
+    "api_flavor": "responses",
+    "root": "usage",
+    "model_path": "model",
+    "mappings": [
+     {
+      "path": "input_tokens",
+      "dest": "input_tokens",
+      "required": true
+     },
+     {
+      "path": [
+       "input_tokens_details",
+       "cached_tokens"
+      ],
+      "dest": "cache_read_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "output_tokens_details",
+       "reasoning_tokens"
+      ],
+      "dest": "output_reasoning_tokens",
+      "required": false
+     },
+     {
+      "path": "output_tokens",
+      "dest": "output_tokens",
+      "required": true
+     }
+    ]
+   },
+   {
+    "api_flavor": "realtime",
+    "root": "usage",
+    "model_path": "model",
+    "mappings": [
+     {
+      "path": "input_tokens",
+      "dest": "input_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "input_token_details",
+       "text_tokens"
+      ],
+      "dest": "input_text_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "input_token_details",
+       "audio_tokens"
+      ],
+      "dest": "input_audio_tokens",
+      "required": false
+     },
+     {
+      "path": "output_tokens",
+      "dest": "output_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "output_token_details",
+       "text_tokens"
+      ],
+      "dest": "output_text_tokens",
+      "required": false
+     },
+     {
+      "path": [
+       "output_token_details",
+       "audio_tokens"
+      ],
+      "dest": "output_audio_tokens",
+      "required": false
+     },
+     {
+      "path": "billable_audio_seconds",
+      "dest": "audio_seconds",
+      "required": true
+     },
+     {
+      "path": "input_text_messages",
+      "dest": "input_text_messages",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "models": [
+   {
+    "id": "grok-2-1212",
+    "name": "Grok 2 1212",
+    "description": "(deprecated) Grok 2 1212 introduces significant enhancements to accuracy, instruction adherence, and multilingual support, making it a powerful and flexible choice for developers seeking a highly steerable, intelligent model.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-2-1212"
+      },
+      {
+       "equals": "grok-2"
+      },
+      {
+       "equals": "grok-2-latest"
+      }
+     ]
+    },
+    "context_window": 32768,
+    "prices": {
+     "input_mtok": 2,
+     "output_mtok": 10
+    },
+    "deprecated": true
+   },
+   {
+    "id": "grok-2-vision-1212",
+    "name": "Grok 2 Vision 1212",
+    "description": "Our multimodal model that processes documents, diagrams, charts, screenshots, and photographs.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-2-vision-1212"
+      },
+      {
+       "equals": "grok-2-vision"
+      },
+      {
+       "equals": "grok-2-vision-latest"
+      }
+     ]
+    },
+    "context_window": 32768,
+    "prices": {
+     "input_mtok": 2,
+     "output_mtok": 10
+    }
+   },
+   {
+    "id": "grok-3",
+    "name": "Grok 3",
+    "description": "Flagship model that excels at enterprise use cases like data extraction, coding, and text summarization. Possesses deep domain knowledge in finance, healthcare, law, and science.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-3"
+      },
+      {
+       "equals": "grok-3-latest"
+      },
+      {
+       "equals": "grok-3-beta"
+      }
+     ]
+    },
+    "context_window": 131072,
+    "prices": {
+     "input_mtok": 3,
+     "cache_read_mtok": 0.75,
+     "output_mtok": 15
+    }
+   },
+   {
+    "id": "grok-3-fast",
+    "name": "Grok 3 Fast",
+    "description": "Excels at enterprise use cases like data extraction, coding, and text summarization. Possesses deep domain knowledge in finance, healthcare, law, and science.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-3-fast"
+      },
+      {
+       "equals": "grok-3-fast-latest"
+      },
+      {
+       "equals": "grok-3-fast-beta"
+      }
+     ]
+    },
+    "context_window": 131072,
+    "prices": {
+     "input_mtok": 5,
+     "cache_read_mtok": 1.25,
+     "output_mtok": 25
+    }
+   },
+   {
+    "id": "grok-3-mini",
+    "name": "Grok 3 Mini",
+    "description": "A lightweight model that thinks before responding. Fast, smart, and great for logic-based tasks that do not require deep domain knowledge. The raw thinking traces are accessible.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-3-mini"
+      },
+      {
+       "equals": "grok-3-mini-beta"
+      },
+      {
+       "equals": "grok-3-mini-latest"
+      }
+     ]
+    },
+    "context_window": 131072,
+    "prices": {
+     "input_mtok": 0.3,
+     "cache_read_mtok": 0.075,
+     "output_mtok": 0.5
+    }
+   },
+   {
+    "id": "grok-3-mini-fast",
+    "name": "Grok 3 Mini Fast",
+    "description": "A lightweight model that thinks before responding. Fast, smart, and great for logic-based tasks that do not require deep domain knowledge. The raw thinking traces are accessible.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-3-mini-fast"
+      },
+      {
+       "equals": "grok-3-mini-fast-beta"
+      },
+      {
+       "equals": "grok-3-mini-fast-latest"
+      }
+     ]
+    },
+    "context_window": 131072,
+    "prices": {
+     "input_mtok": 0.6,
+     "cache_read_mtok": 0.15,
+     "output_mtok": 4
+    }
+   },
+   {
+    "id": "grok-4-0709",
+    "name": "Grok 4",
+    "description": "A flagship model, offering unparalleled performance in natural language, math and reasoning - the perfect jack of all trades.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4-0709"
+      },
+      {
+       "equals": "grok-4"
+      },
+      {
+       "equals": "grok-4-latest"
+      }
+     ]
+    },
+    "context_window": 256000,
+    "prices": {
+     "input_mtok": 3,
+     "cache_read_mtok": 0.75,
+     "output_mtok": 15
+    }
+   },
+   {
+    "id": "grok-4-1-fast-non-reasoning",
+    "name": "Grok 4.1 Fast Non-Reasoning",
+    "description": "A frontier multimodal model optimized specifically for high-performance agentic tool calling.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4-1-fast-non-reasoning"
+      },
+      {
+       "equals": "grok-4-1-fast-non-reasoning-latest"
+      }
+     ]
+    },
+    "context_window": 2000000,
+    "prices": {
+     "input_mtok": 0.2,
+     "cache_read_mtok": 0.05,
+     "output_mtok": 0.5
+    }
+   },
+   {
+    "id": "grok-4-1-fast-reasoning",
+    "name": "Grok 4.1 Fast Reasoning",
+    "description": "A frontier multimodal model optimized specifically for high-performance agentic tool calling.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4-1-fast"
+      },
+      {
+       "equals": "grok-4-1-fast-reasoning"
+      },
+      {
+       "equals": "grok-4-1-fast-reasoning-latest"
+      }
+     ]
+    },
+    "context_window": 2000000,
+    "prices": {
+     "input_mtok": 0.2,
+     "cache_read_mtok": 0.05,
+     "output_mtok": 0.5
+    }
+   },
+   {
+    "id": "grok-4-fast-non-reasoning",
+    "name": "Grok 4 Fast Non-Reasoning",
+    "description": "A frontier multimodal model optimized specifically for high-performance agentic tool calling.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4-fast-non-reasoning"
+      },
+      {
+       "equals": "grok-4-fast-non-reasoning-latest"
+      }
+     ]
+    },
+    "context_window": 2000000,
+    "prices": {
+     "input_mtok": 0.2,
+     "cache_read_mtok": 0.05,
+     "output_mtok": 0.5
+    }
+   },
+   {
+    "id": "grok-4-fast-reasoning",
+    "name": "Grok 4 Fast Reasoning",
+    "description": "A frontier multimodal model optimized specifically for high-performance agentic tool calling.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4-fast"
+      },
+      {
+       "equals": "grok-4-fast-reasoning"
+      },
+      {
+       "equals": "grok-4-fast-reasoning-latest"
+      }
+     ]
+    },
+    "context_window": 2000000,
+    "prices": {
+     "input_mtok": 0.2,
+     "cache_read_mtok": 0.05,
+     "output_mtok": 0.5
+    }
+   },
+   {
+    "id": "grok-4.20",
+    "name": "Grok 4.20",
+    "description": "Grok 4.20 is a reasoning model from xAI with industry-leading speed and agentic tool calling capabilities. It combines low hallucination rates with strict prompt adherence.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.20"
+      },
+      {
+       "equals": "grok-4.20-0309-reasoning"
+      },
+      {
+       "equals": "grok-4.20-0309-non-reasoning"
+      }
+     ]
+    },
+    "context_window": 1000000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's boundary is inclusive -- its table columns read \"< 200k prompt tokens\" and \">= 200k prompt tokens\" -- while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. Ref: https://docs.x.ai/docs/models The Batch API is 20% off every token type, cached tokens included, on both context tiers. Ref: https://docs.x.ai/developers/pricing#batch-api-pricing The dated catalog ids grok-4.20-0309-reasoning and grok-4.20-0309-non-reasoning price identically: https://docs.x.ai/developers/models xAI cut Grok 4.20 from $2/$6 ($4/$12 at or above 200k prompt tokens) to $1.25/$2.50 on 2026-04-30. Ref: https://web.archive.org/web/20260430105131/https://docs.x.ai/developers/models/grok-4.20?_rsc=qn1f9 Ref: https://web.archive.org/web/20260430221139/https://docs.x.ai/developers/models/grok-4.20",
+    "prices": [
+     {
+      "prices": {
+       "input_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 4
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 6,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 12
+         }
+        ]
+       }
+      }
+     },
+     {
+      "constraint": {
+       "start_date": "2026-04-30"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1.25,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 2.5
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 2.5,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 5
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "price_variants": [
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 2
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.16,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.32
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 4
+         }
+        ]
+       }
+      },
+      "constraint": {
+       "start_date": "2026-10-14"
+      }
+     }
+    ]
+   },
+   {
+    "id": "grok-4.20-multi-agent-0309",
+    "name": "Grok 4.20 Multi-Agent 0309",
+    "description": "Grok 4.20 Multi-Agent is a variant of xAI's Grok 4.20 designed for collaborative, agent-based workflows. Multiple agents operate in parallel to conduct deep research, coordinate tool use, and synthesize information.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.20-multi-agent-0309"
+      },
+      {
+       "equals": "grok-4.20-multi-agent"
+      },
+      {
+       "equals": "grok-4.20-multi-agent-beta-0309"
+      },
+      {
+       "equals": "grok-4.20-multi-agent-latest"
+      },
+      {
+       "equals": "grok-4.20-multi-agent-beta-latest"
+      }
+     ]
+    },
+    "context_window": 1000000,
+    "price_comments": "xAI lists grok-4.20-multi-agent as an alias of grok-4.20-multi-agent-0309. xAI cut it from $2/$6 ($4/$12 at or above 200k prompt tokens) to $1.25/$2.50 on 2026-04-30. Ref: https://web.archive.org/web/20260430221139/https://docs.x.ai/developers/models/grok-4.20 Ref: https://web.archive.org/web/20260430232954/https://docs.x.ai/developers/models/grok-4.3",
+    "prices": [
+     {
+      "prices": {
+       "input_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 4
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 6,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 12
+         }
+        ]
+       }
+      }
+     },
+     {
+      "constraint": {
+       "start_date": "2026-04-30"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1.25,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 2.5
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.4
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 2.5,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 5
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "price_variants": [
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 2
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.16,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.32
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 4
+         }
+        ]
+       }
+      },
+      "constraint": {
+       "start_date": "2026-10-14"
+      }
+     }
+    ]
+   },
+   {
+    "id": "grok-4.3",
+    "name": "Grok 4.3",
+    "description": "Most advanced flagship model, leading the industry in non-hallucination rate, agentic tool calling, and instruction following capabilities. Supports text and image inputs with text outputs, function calling, structured outputs, and reasoning.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.3"
+      },
+      {
+       "regex": "^grok-4\\.3-\\d{8}$"
+      },
+      {
+       "equals": "x-ai/grok-4.3"
+      },
+      {
+       "regex": "^x-ai/grok-4\\.3-\\d{8}$"
+      },
+      {
+       "equals": "grok-4.3-latest"
+      }
+     ]
+    },
+    "context_window": 1000000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's boundary is inclusive -- its table columns read \"< 200k prompt tokens\" and \">= 200k prompt tokens\" -- while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. Ref: https://docs.x.ai/docs/models The Batch API is 20% off every token type, cached tokens included, on both context tiers. Ref: https://docs.x.ai/developers/pricing#batch-api-pricing",
+    "prices": {
+     "input_mtok": {
+      "base": 1.25,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 2.5
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 0.4
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 2.5,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 5
+       }
+      ]
+     }
+    },
+    "price_variants": [
+     {
+      "when": {
+       "processing": "batch"
+      },
+      "prices": {
+       "input_mtok": {
+        "base": 1,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 2
+         }
+        ]
+       },
+       "cache_read_mtok": {
+        "base": 0.16,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 0.32
+         }
+        ]
+       },
+       "output_mtok": {
+        "base": 2,
+        "tiers": [
+         {
+          "start": 199999,
+          "price": 4
+         }
+        ]
+       }
+      },
+      "constraint": {
+       "start_date": "2026-10-14"
+      }
+     }
+    ]
+   },
+   {
+    "id": "grok-4.5",
+    "name": "Grok 4.5",
+    "description": "xAI's most intelligent and fastest flagship model, well-suited for general-purpose use including coding and chat. Supports text and image inputs with text outputs, function calling, structured outputs, and reasoning.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.5"
+      },
+      {
+       "regex": "^grok-4\\.5-\\d{8}$"
+      },
+      {
+       "equals": "x-ai/grok-4.5"
+      },
+      {
+       "regex": "^x-ai/grok-4\\.5-\\d{8}$"
+      },
+      {
+       "equals": "grok-4.5-latest"
+      },
+      {
+       "equals": "grok-latest"
+      }
+     ]
+    },
+    "context_window": 500000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's boundary is inclusive -- its table columns read \"< 200k prompt tokens\" and \">= 200k prompt tokens\" -- while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. The base cache-read price is 0.30, not 0.50 - 0.50 is Grok 4.6's. Ref: https://docs.x.ai/docs/models/grok-4.5",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 4
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.3,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 0.6
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 6,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 12
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "grok-4.6",
+    "name": "Grok 4.6",
+    "description": "xAI's latest flagship model, released 2026-08-12. Supports text and image inputs with text outputs, function calling, structured outputs, and reasoning, over a 500k-token context window.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.6"
+      },
+      {
+       "regex": "^grok-4\\.6-\\d{8}$"
+      },
+      {
+       "equals": "x-ai/grok-4.6"
+      },
+      {
+       "regex": "^x-ai/grok-4\\.6-\\d{8}$"
+      },
+      {
+       "equals": "grok-4.6-latest"
+      }
+     ]
+    },
+    "context_window": 500000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's boundary is inclusive -- its table columns read \"< 200k prompt tokens\" and \">= 200k prompt tokens\" -- while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. Ref: https://docs.x.ai/docs/models/grok-4.6",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 4
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.5,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 1
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 6,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 12
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "grok-4.7",
+    "name": "Grok 4.7",
+    "description": "xAI's flagship model for coding, agentic tasks, and knowledge work. Supports text and image inputs with text outputs, function calling, structured outputs, and configurable reasoning, over a 500k-token context window.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-4.7"
+      },
+      {
+       "regex": "^grok-4\\.7-\\d{8}$"
+      },
+      {
+       "equals": "x-ai/grok-4.7"
+      },
+      {
+       "regex": "^x-ai/grok-4\\.7-\\d{8}$"
+      },
+      {
+       "equals": "grok-4.7-latest"
+      }
+     ]
+    },
+    "context_window": 500000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's pricing table labels the long-context column \"Long context >= 200k tokens\", while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. Refs: https://docs.x.ai/developers/pricing, https://docs.x.ai/developers/models/grok-4.7",
+    "prices": {
+     "input_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 4
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.5,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 1
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 6,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 12
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "grok-build-0.1",
+    "name": "Grok Build 0.1",
+    "description": "Grok Build 0.1 is xAI's fast coding model trained specifically for agentic software engineering workflows. It supports text and image inputs with text output, and is optimized for interactive coding.",
+    "match": {
+     "equals": "grok-build-0.1"
+    },
+    "context_window": 256000,
+    "price_comments": "Prompts at or above 200k tokens are billed at the higher rate for every token in the request, not just the tokens past the threshold. xAI's boundary is inclusive -- its table columns read \"< 200k prompt tokens\" and \">= 200k prompt tokens\" -- while a tier here fires on `tokens > start`, so the start is 199999 and a 200000-token prompt lands on the higher rate. Ref: https://docs.x.ai/docs/models",
+    "prices": {
+     "input_mtok": {
+      "base": 1,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 2
+       }
+      ]
+     },
+     "cache_read_mtok": {
+      "base": 0.2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 0.4
+       }
+      ]
+     },
+     "output_mtok": {
+      "base": 2,
+      "tiers": [
+       {
+        "start": 199999,
+        "price": 4
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "grok-code-fast-1",
+    "name": "Grok Code Fast 1",
+    "description": "A speedy and economical reasoning model that excels at agentic coding.",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-code-fast"
+      },
+      {
+       "equals": "grok-code-fast-1"
+      },
+      {
+       "equals": "grok-code-fast-1-0825"
+      }
+     ]
+    },
+    "context_window": 256000,
+    "prices": {
+     "input_mtok": 0.2,
+     "cache_read_mtok": 0.02,
+     "output_mtok": 1.5
+    }
+   },
+   {
+    "id": "grok-voice-latest",
+    "name": "Grok Voice",
+    "match": {
+     "or": [
+      {
+       "equals": "grok-voice-latest"
+      },
+      {
+       "equals": "grok-voice-3.0"
+      }
+     ]
+    },
+    "price_comments": "See https://docs.x.ai/developers/release-notes and https://docs.x.ai/developers/pricing#voice-pricing. grok-voice-3.0 bills at $0.08/min ($4.80/hr) plus $0.004 per text input, the same as the current grok-voice-latest rates: https://docs.x.ai/developers/pricing#voice-pricing",
+    "prices": [
+     {
+      "prices": {
+       "audio_hours": 3,
+       "input_text_messages_kcount": 4
+      }
+     },
+     {
+      "constraint": {
+       "start_date": "2026-08-05"
+      },
+      "prices": {
+       "audio_hours": 4.8,
+       "input_text_messages_kcount": 4
+      }
+     }
+    ]
+   },
+   {
+    "id": "grok-voice-think-fast-1.0",
+    "name": "Grok Voice Think Fast 1.0",
+    "match": {
+     "equals": "grok-voice-think-fast-1.0"
+    },
+    "price_comments": "See https://docs.x.ai/developers/pricing#voice-pricing.",
+    "prices": {
+     "audio_hours": 3,
+     "input_text_messages_kcount": 4
+    },
+    "deprecated": true
+   },
+   {
+    "id": "grok-voice-think-fast-2.0",
+    "name": "Grok Voice Think Fast 2.0",
+    "match": {
+     "equals": "grok-voice-think-fast-2.0"
+    },
+    "price_comments": "See https://docs.x.ai/developers/pricing#voice-pricing.",
+    "prices": {
+     "audio_hours": 4.8,
+     "input_text_messages_kcount": 4
     }
    }
   ]

@@ -69,6 +69,24 @@ def dates_in(text: str) -> list[date]:
     return out
 
 
+def md_sections(text: str) -> dict[str, str]:
+    """Heading title -> its own body (up to the next heading of any level); the first occurrence of a title wins.
+    Lines in ``` fences aren't headings."""
+    out: dict[str, str] = {}
+    title, body, fenced = "", [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        m = None if fenced else re.match(r"^#{1,6}\s+(.*)$", line)
+        if m:
+            out.setdefault(title, "\n".join(body))
+            title, body = clean(m.group(1)), []
+        else:
+            body.append(line)
+    out.setdefault(title, "\n".join(body))
+    return out
+
+
 # ---- markdown pipe tables ------------------------------------------------------------------------------
 
 

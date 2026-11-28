@@ -27,7 +27,7 @@ from decimal import Decimal
 
 from .catalog import Model, Price, PriceEntry, PriceSet, Tier, Variant
 from .collector import CollectError, CollectResult, Fetch
-from .parsing import Table, clean, dates_in, md_tables, money
+from .parsing import Table, clean, dates_in, md_sections, md_tables, money
 
 ID = "anthropic-docs"
 PROVIDER_ID = "anthropic"
@@ -142,7 +142,7 @@ def parse(pricing: bytes, deprecations: bytes, *, today: date | None = None) -> 
     api_ids = list(by_api_id)
 
     tables = md_tables(text)
-    sections = _sections(text)
+    sections = md_sections(text)
     main = _table(tables, "Model pricing", MAIN_COLUMNS, required=True)
     batch = _table(tables, "Batch processing", BATCH_COLUMNS, required=True)
     fast = _table(tables, "Fast mode pricing", FAST_COLUMNS, required=False)
@@ -389,23 +389,6 @@ def _variant(when: dict[str, str], prices: PriceSet) -> Variant:
 def _version(name: str) -> Decimal | None:
     m = _VERSION.search(name)
     return Decimal(m.group(1)) if m else None
-
-
-def _sections(text: str) -> dict[str, str]:
-    """Heading title -> its own body (up to the next heading of any level); the first occurrence of a title wins."""
-    out: dict[str, str] = {}
-    title, body, fenced = "", [], False
-    for line in text.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        m = None if fenced else re.match(r"^#{1,6}\s+(.*)$", line)
-        if m:
-            out.setdefault(title, "\n".join(body))
-            title, body = clean(m.group(1)), []
-        else:
-            body.append(line)
-    out.setdefault(title, "\n".join(body))
-    return out
 
 
 def _section_table_lines(text: str, heading: str) -> list[str]:
