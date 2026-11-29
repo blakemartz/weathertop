@@ -1,0 +1,14 @@
+# Weathertop
+
+> The current and past list prices of AI models, read from each provider's official pricing pages (OpenAI, Anthropic, Google Gemini API, Google Vertex AI, GitHub Copilot, Devin, xAI, TypeSafe), and the cost of usage at the rates of the day it happened. A free JSON API, no key needed.
+
+Prices are decimal strings in USD per `per` units. Send usage to `POST /v1/estimates` rather than computing costs yourself: it handles long-context tiers, variants such as batch, and caching. The docs at /learn are a JavaScript app for people; the skill below covers the same ground in Markdown.
+
+## For agents
+
+- [Agent skill](/skill.md): how to use the API, in one page. Also an Agent Skills `SKILL.md`: save it as `.claude/skills/weathertop/SKILL.md` (or your agent's skills folder).
+- [OpenAPI](/openapi.json): the full contract, every endpoint and field.
+
+## Optional
+
+- [Source code](https://github.com/blakemartz/weathertop): Apache-2.0, run your own with Docker Compose.

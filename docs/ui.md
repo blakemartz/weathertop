@@ -37,7 +37,7 @@ openapi-typescript. Tests use Vitest and Testing Library. Node is pinned in `scr
 | `/estimate` | One workload, or a CSV batch priced at each record's date; results download as CSV | `POST /v1/estimates` |
 | `/changes` | The change feed with filters; each change as before and after | `/v1/changes` |
 | `/sources` | Source health, the store's state and the drift report | `/v1/sources`, `/v1/drift` |
-| `/learn`, `/learn/…` | Get started, Concepts, Costing usage records, Pricing past usage, Following changes, Errors | |
+| `/learn`, `/learn/…` | Get started, Concepts, Costing usage records, Pricing past usage, Following changes, Errors, Use with AI agents | `/skill.md` |
 | `/learn/reference` | The API reference | `/openapi.json` |
 
 **The UI server** (`python -m weathertop ui`, a small Starlette app) serves the built app from
@@ -82,6 +82,15 @@ instead. The API's `/docs` and `/redoc` redirect to `/learn/reference`.
   (the name in Roboto Regular outlines). Change the numbers in both, then rerun the script.
 - **Link previews** use Open Graph tags in `index.html`. Their URLs must be absolute, so the UI server fills in
   the origin each page was asked for (`ui.py`).
+- **For AI agents:**
+  - **The skill:** `skills/weathertop/SKILL.md` is an [Agent Skills](https://agentskills.io/specification)
+    skill, written for the public instance. The build serves it at `/skill.md` with `__WEATHERTOP_ORIGIN__` in
+    place of `https://weathertop.info`, and `ui.py` fills that in (the plugin in `vite.config.ts`).
+  - **The page:** `/learn/agents` copies the skill's text with this origin in it (`virtual:agent-skill`).
+  - **The index:** `ui/public/llms.txt` lists the skill and `/openapi.json`, with relative links.
+  - **Tests:** `tests/test_skill.py` checks the skill against the spec and runs every `curl` in it on the
+    fixture app, so a change to the API that breaks it fails there. Keep the curls in its simple form: one
+    per line, quoted URLs, a single-quoted `-d` body.
 - **Every view has loading, empty and error states.** A problem+json `detail` is shown to the user, each view
   says when its data was loaded, and a `503 not_ready` is retried.
 - **A layout `grid` that holds a table or code needs explicit columns** (`grid-cols-1`, `minmax(0, …)`), or

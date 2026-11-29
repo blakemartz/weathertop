@@ -1,7 +1,11 @@
 import type { ComponentType, ReactNode } from "react";
 import { Link } from "react-router";
 
+import { CodeBlock } from "@/components/ApiCall";
+import { CopyButton } from "@/components/CopyButton";
 import { usePageTitle } from "@/lib/title";
+
+import skillSource from "virtual:agent-skill";
 
 import { Example } from "./Example";
 
@@ -11,7 +15,7 @@ import { Example } from "./Example";
 function Prose({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
   usePageTitle(title);
   return (
-    <article className="max-w-3xl text-[15px] leading-7 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-semibold [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_table]:my-4 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border-t [&_td]:py-1.5 [&_td]:pr-4 [&_td]:align-top [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_ul]:list-disc [&_ul]:pl-6">
+    <article className="max-w-3xl text-[15px] leading-7 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[13px] [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-semibold [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_table]:my-4 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border-t [&_td]:py-1.5 [&_td]:pr-4 [&_td]:align-top [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_ul]:list-disc [&_ul]:pl-6">
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {lead && <p className="text-lg text-muted-foreground">{lead}</p>}
       {children}
@@ -59,6 +63,7 @@ function GetStarted() {
         <li><A to="/learn/concepts">Concepts</A>: versions, how start dates are known, variants and tiers.</li>
         <li><A to="/learn/usage-records">Costing usage records</A>: mapping Anthropic and OpenAI usage into buckets.</li>
         <li><A to="/learn/reference">The API reference</A>: every endpoint, with a client to try them.</li>
+        <li><A to="/learn/agents">Use with AI agents</A>: all of this as one Markdown page for your agent.</li>
         <li>The dashboards (<A to="/rates">Rates</A>, <A to="/changes">Changes</A>, <A to="/estimate">Estimate</A>) each show the API call behind them.</li>
       </ul>
     </Prose>
@@ -204,6 +209,47 @@ function FollowingChanges() {
   );
 }
 
+// The skill is written for the public instance; here it points at the deployment showing it, as /skill.md does.
+const skill = () => skillSource.replaceAll("https://weathertop.info", window.location.origin);
+const REPOSITORY = "blakemartz/weathertop";
+
+function Agents() {
+  const origin = window.location.origin;
+  return (
+    <Prose title="Use with AI agents" lead="One Markdown page teaches an agent the whole API: what to call, the rules for money and dates, and what each error means.">
+      <p>
+        The page is an <a className="text-primary hover:underline" href="https://agentskills.io" target="_blank" rel="noreferrer">Agent Skills</a>{" "}
+        <code>SKILL.md</code>, so agents that support skills load it when a question is about AI prices or costs. Any other agent can take it as plain context.
+      </p>
+      <div className="not-prose my-4 flex flex-wrap items-center gap-3">
+        <CopyButton text={skill()} caption="Copy as Markdown" label="Copy the agent skill as Markdown" variant="default" />
+        <a className="text-sm text-primary hover:underline" href="/skill.md" target="_blank" rel="noreferrer">Open /skill.md</a>
+      </div>
+      <h2>Install it as a skill</h2>
+      <p>For Claude Code, in your home folder (every project) or a project's <code>.claude/skills/</code>:</p>
+      <CodeBlock code={`mkdir -p ~/.claude/skills/weathertop\ncurl -fsSL ${origin}/skill.md -o ~/.claude/skills/weathertop/SKILL.md`} />
+      <p>
+        For Codex, Cursor, OpenCode and the other agents the <code>skills</code> CLI supports, from the
+        repository (it asks which agents; <code>-g</code> installs it for your user rather than the project):
+      </p>
+      <CodeBlock code={`npx skills add ${REPOSITORY}`} />
+      {origin !== "https://weathertop.info" && (
+        <p>That copy points at the public instance, weathertop.info; the <code>curl</code> above gets one that points here.</p>
+      )}
+      <h2>Or paste it in</h2>
+      <p>
+        In a chat, paste the copied Markdown before your question, or tell the agent to read <code>{origin}/skill.md</code>.
+        For a tool that reads <a className="text-primary hover:underline" href="https://llmstxt.org" target="_blank" rel="noreferrer">llms.txt</a>,
+        it's at <code>{origin}/llms.txt</code>, and the full contract is <code>{origin}/openapi.json</code>.
+      </p>
+      <details className="my-4 rounded-lg border p-3">
+        <summary className="cursor-pointer text-sm font-medium">What the skill says</summary>
+        <div className="mt-3"><CodeBlock code={skill()} /></div>
+      </details>
+    </Prose>
+  );
+}
+
 const ERRORS: [string, number, string][] = [
   ["not_ready", 503, "The service has just started and hasn't read its sources yet. Retry after a short wait."],
   ["unknown_provider", 404, "No such provider. GET /v1/providers lists them."],
@@ -241,4 +287,5 @@ export const LEARN_PAGES: { slug: string; title: string; Page: ComponentType }[]
   { slug: "past-prices", title: "Pricing past usage", Page: PastPrices },
   { slug: "changes", title: "Following changes", Page: FollowingChanges },
   { slug: "errors", title: "Errors", Page: Errors },
+  { slug: "agents", title: "Use with AI agents", Page: Agents },
 ];

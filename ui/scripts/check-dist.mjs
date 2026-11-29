@@ -11,6 +11,10 @@ const html = readFileSync("dist/index.html", "utf8");
 if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) fail("dist/index.html has an inline script, which the UI's CSP blocks");
 if (!html.includes('href="/branding/theme.css"')) fail("dist/index.html lost its /branding/theme.css link");
 
+// The agent skill and its index (src/weathertop/ui.py fills in the skill's origin).
+if (!readFileSync("dist/skill.md", "utf8").includes("__WEATHERTOP_ORIGIN__/v1/")) fail("dist/skill.md is missing or has fixed URLs");
+if (!readFileSync("dist/llms.txt", "utf8").startsWith("# Weathertop")) fail("dist/llms.txt is missing");
+
 // Tailwind once emitted its base layer but no utilities: an unstyled app that built "fine".
 const assets = readdirSync("dist/assets");
 const css = assets.filter((f) => /^index-.*\.css$/.test(f));

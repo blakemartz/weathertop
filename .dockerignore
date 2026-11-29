@@ -1,8 +1,9 @@
-# The image is built from src/weathertop, src/runtime/requirements.lock and ui/ only.
+# The image is built from src/weathertop, src/runtime/requirements.lock, ui/ and skills/ only.
 *
 !src/weathertop
 !src/runtime/requirements.lock
 !ui
+!skills
 ui/node_modules
 ui/dist
 **/__pycache__

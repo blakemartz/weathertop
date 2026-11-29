@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // In the cluster the UI server (src/weathertop/ui.py) serves the built app, and the API is on the same origin
@@ -10,8 +12,38 @@ import { defineConfig } from "vitest/config";
 // its own origin.
 const api = process.env.WEATHERTOP_UI_API_URL ?? "http://127.0.0.1:8000";
 
+// The agent skill (skills/weathertop/SKILL.md, written for the public instance) is served at /skill.md with
+// its URLs pointing at whichever deployment serves it: the build writes __WEATHERTOP_ORIGIN__ in their place,
+// and the UI server fills in the origin asked for (src/weathertop/ui.py), as it does for index.html. The app
+// imports the text as "virtual:agent-skill" (the Learn page's copy button).
+const SKILL = fileURLToPath(new URL("../skills/weathertop/SKILL.md", import.meta.url));
+const PUBLIC_ORIGIN = "https://weathertop.info";
+
+function agentSkill(): Plugin {
+  const skill = (origin: string) => readFileSync(SKILL, "utf8").replaceAll(PUBLIC_ORIGIN, origin);
+  const id = "virtual:agent-skill";
+  return {
+    name: "weathertop-agent-skill",
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load(resolved) {
+      if (resolved !== `\0${id}`) return undefined;
+      this.addWatchFile(SKILL);
+      return `export default ${JSON.stringify(readFileSync(SKILL, "utf8"))};`;
+    },
+    configureServer(server) {
+      server.middlewares.use("/skill.md", (req, res) => {
+        res.setHeader("content-type", "text/markdown; charset=utf-8");
+        res.end(skill(`http://${req.headers.host}`));
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "skill.md", source: skill("__WEATHERTOP_ORIGIN__") });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), agentSkill()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     port: Number(process.env.WEATHERTOP_UI_DEV_PORT ?? 5173),

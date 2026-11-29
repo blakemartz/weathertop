@@ -18,6 +18,8 @@ RUN --mount=type=secret,id=egress_ca,required=false \
     if [ -s /run/secrets/egress_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/egress_ca; fi; \
     npm ci --no-audit --no-fund --loglevel=error
 COPY ui/ ./
+# The agent skill, served at /skill.md (ui/vite.config.ts).
+COPY skills/ /build/skills/
 RUN npm run -s build
 
 # ---- the locked Python packages (src/runtime/requirements.lock, with hashes) ----

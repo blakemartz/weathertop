@@ -33,6 +33,19 @@ docker compose up -d --build     # then open http://localhost:8090
 You can also run the published image, `ghcr.io/blakemartz/weathertop` (amd64 and arm64), without building;
 [docs/deployment.md](docs/deployment.md) explains how.
 
+## Use it from an AI agent
+
+The API comes with an [agent skill](skills/weathertop/SKILL.md): one Markdown page that teaches an agent what to
+call, the rules for money and dates, and what each error means. Install it in Claude Code, Codex, Cursor and
+other agents with the [`skills`](https://github.com/vercel-labs/skills) CLI:
+
+```sh
+npx skills add blakemartz/weathertop
+```
+
+Or copy it from [weathertop.info/learn/agents](https://weathertop.info/learn/agents) and paste it into a chat.
+Every deployment serves it at `/skill.md`, pointing at itself, and an index for agents at `/llms.txt`.
+
 ## Providers
 
 | Provider | Id | Read from |

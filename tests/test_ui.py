@@ -96,3 +96,13 @@ def test_link_previews_get_the_origin_asked_for(dist):
     # A Host that isn't a host name leaves the URLs relative rather than writing it into the page.
     odd = c.get("/", headers={"host": 'x"><script>', "x-forwarded-proto": "https"}).text
     assert "<script>" not in odd and 'content="/og-image.png"' in odd
+
+
+def test_the_agent_skill_points_at_the_deployment_that_serves_it(dist):
+    (dist / "skill.md").write_text("curl -s __WEATHERTOP_ORIGIN__/v1/rates\n")
+    (dist / "llms.txt").write_text("# Weathertop\n")
+    c = TestClient(create_ui_app(dist))
+    r = c.get("/skill.md", headers={"host": "weathertop.example.com", "x-forwarded-proto": "https"})
+    assert r.text == "curl -s https://weathertop.example.com/v1/rates\n"
+    assert r.headers["content-type"].startswith("text/markdown") and r.headers["cache-control"] == "no-cache"
+    assert c.get("/llms.txt").text == "# Weathertop\n"

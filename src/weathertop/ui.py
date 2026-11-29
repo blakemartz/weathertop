@@ -12,6 +12,9 @@
 - **Link previews.** Open Graph needs absolute URLs, and the host is the deployment's own, so index.html says
   `__WEATHERTOP_ORIGIN__` and `__WEATHERTOP_URL__` and this server fills in the origin the page was asked for
   (X-Forwarded-Proto, else the connection's scheme, and the Host header) and the page's own URL.
+- **For AI agents:** /llms.txt (an index, relative links) and /skill.md, the agent skill
+  (skills/weathertop/SKILL.md). The build writes the skill's URLs as `__WEATHERTOP_ORIGIN__` (ui/vite.config.ts),
+  filled in here the same way, so an agent is pointed at the deployment it got the skill from.
 - **Branding.** The app loads /branding/theme.css after its own stylesheet (ui/src/index.css). With
   `branding_dir` that path is served from the deployment's directory instead of the built default, so a
   deployment restyles the app without rebuilding it. Same origin, so the CSP is unchanged.
@@ -86,9 +89,10 @@ class SPAStaticFiles(StaticFiles):
             response = await super().get_response("index.html", scope)
         if path.startswith("assets/"):
             response.headers["cache-control"] = "public, max-age=31536000, immutable"
-        elif isinstance(response, FileResponse) and response.media_type == "text/html":
+        elif isinstance(response, FileResponse) and (response.media_type == "text/html" or path == "skill.md"):
             page = _with_origin(Path(response.path).read_bytes(), scope)
-            response = Response(page, media_type="text/html", headers={"cache-control": "no-cache"})
+            media = "text/html" if response.media_type == "text/html" else "text/markdown; charset=utf-8"
+            response = Response(page, media_type=media, headers={"cache-control": "no-cache"})
         return response
 
 

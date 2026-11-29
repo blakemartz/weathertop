@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-/** Copies `text` to the clipboard and says so for two seconds. */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+/** Copies `text` to the clipboard and says so for two seconds. `caption` replaces the button's "Copy". */
+export function CopyButton({ text, label = "Copy", caption = "Copy", variant = "outline" }: {
+  text: string; label?: string; caption?: string; variant?: "outline" | "default";
+}) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -24,9 +26,9 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={label}>
+    <Button type="button" variant={variant} size="sm" onClick={copy} aria-label={label}>
       {state === "copied" ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Select and copy" : "Copy"}</span>
+      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Select and copy" : caption}</span>
     </Button>
   );
 }

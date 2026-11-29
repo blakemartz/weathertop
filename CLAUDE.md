@@ -100,6 +100,8 @@ shared, so run them only when the user asks. `check` and `render` are read-only.
     costs come from `/v1/estimates`. Charts convert to numbers only to draw.
   - The docs' code samples live in `ui/src/features/learn/examples.json`. Each must run on the fixture API
     (`tests/test_ui_examples.py`) and be used by a page.
+  - The agent skill (`skills/weathertop/SKILL.md`, served at `/skill.md`) teaches agents the API: update it with
+    any API change a caller would notice. `tests/test_skill.py` runs every `curl` in it.
   - No inline scripts, no external fonts, scripts or calls (the CSP in `ui.py`; `ui/scripts/check-dist.mjs`
     checks the build). Node is pinned (`scripts/tools.sh`). Keep heavy libraries in lazy chunks, as Recharts is.
   - Colours are CSS variables (`ui/src/index.css`) with one neutral brand colour. A deployment's own go in its

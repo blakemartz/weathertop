@@ -83,7 +83,7 @@ export function Layout() {
       </main>
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-1 px-4 py-4 text-xs text-muted-foreground">
-          <span>List prices from each provider's own published pages. Prices in USD.</span>
+          <span>List prices from each provider's official pricing pages, in USD.</span>
           <a className="hover:text-foreground" href="/openapi.json">
             OpenAPI document
           </a>

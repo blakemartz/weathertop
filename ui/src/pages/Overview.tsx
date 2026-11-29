@@ -37,6 +37,9 @@ export function Overview() {
           <Link className="inline-flex items-center gap-1 font-medium text-primary hover:underline" to="/estimate">
             Estimate a cost <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
+          <Link className="inline-flex items-center gap-1 font-medium text-primary hover:underline" to="/learn/agents">
+            Use it from your AI agent <ArrowRightIcon className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
