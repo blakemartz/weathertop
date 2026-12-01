@@ -88,6 +88,9 @@ instead. The API's `/docs` and `/redoc` redirect to `/learn/reference`.
     place of `https://weathertop.info`, and `ui.py` fills that in (the plugin in `vite.config.ts`).
   - **The page:** `/learn/agents` copies the skill's text with this origin in it (`virtual:agent-skill`).
   - **The index:** `ui/public/llms.txt` lists the skill and `/openapi.json`, with relative links.
+- **The source code link** (header, footer, the skill's install command, `llms.txt`, `skill.md`) is the
+  deployment's `WEATHERTOP_UI_SOURCE_URL`, filled in by `ui.py` (the app reads it from a meta tag,
+  `lib/source.ts`); empty hides all five.
   - **Tests:** `tests/test_skill.py` checks the skill against the spec and runs every `curl` in it on the
     fixture app, so a change to the API that breaks it fails there. Keep the curls in its simple form: one
     per line, quoted URLs, a single-quoted `-d` body.

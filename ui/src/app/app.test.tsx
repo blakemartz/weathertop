@@ -125,3 +125,40 @@ describe("Learn", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument());
   });
 });
+
+describe("Source code links", () => {
+  const meta = (content: string) => {
+    const tag = document.createElement("meta");
+    tag.name = "weathertop:source-url";
+    tag.content = content;
+    document.head.append(tag);
+    return () => tag.remove();
+  };
+
+  it("link to the public repository by default, with the skills CLI's owner/repo", async () => {
+    renderApp("/learn/agents");
+    expect(await screen.findByRole("heading", { name: "Use with AI agents" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Weathertop on GitHub" })).toHaveAttribute("href", "https://github.com/blakemartz/weathertop");
+    expect(screen.getByText("Source code on GitHub")).toBeInTheDocument();
+    expect(screen.getByText("npx skills add blakemartz/weathertop")).toBeInTheDocument();
+  });
+
+  it("follow a deployment's own repository", async () => {
+    const remove = meta("https://git.example.com/tools/weathertop");
+    renderApp("/learn/agents");
+    expect(await screen.findByRole("heading", { name: "Use with AI agents" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Weathertop's source code" })).toHaveAttribute("href", "https://git.example.com/tools/weathertop");
+    expect(screen.getByText("npx skills add https://git.example.com/tools/weathertop")).toBeInTheDocument();
+    remove();
+  });
+
+  it("are all hidden when the deployment names none", async () => {
+    const remove = meta("");
+    renderApp("/learn/agents");
+    expect(await screen.findByRole("heading", { name: "Use with AI agents" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /GitHub|source code/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Source code/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/npx skills add/)).not.toBeInTheDocument();
+    remove();
+  });
+});

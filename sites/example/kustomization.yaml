@@ -30,3 +30,7 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value: {name: WEATHERTOP_UI_BRANDING_DIR, value: /branding}
+      # The source code the UI links to: your own repository, or "" for no links (docs/deployment.md).
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: WEATHERTOP_UI_SOURCE_URL, value: "https://github.com/blakemartz/weathertop"}

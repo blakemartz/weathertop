@@ -4,11 +4,9 @@
 
 Prices are decimal strings in USD per `per` units. Send usage to `POST /v1/estimates` rather than computing costs yourself: it handles long-context tiers, variants such as batch, and caching. The docs at /learn are a JavaScript app for people; the skill below covers the same ground in Markdown.
 
+Source code (Apache-2.0, run your own with Docker Compose): __WEATHERTOP_SOURCE_URL__
+
 ## For agents
 
 - [Agent skill](/skill.md): how to use the API, in one page. Also an Agent Skills `SKILL.md`: save it as `.claude/skills/weathertop/SKILL.md` (or your agent's skills folder).
 - [OpenAPI](/openapi.json): the full contract, every endpoint and field.
-
-## Optional
-
-- [Source code](https://github.com/blakemartz/weathertop): Apache-2.0, run your own with Docker Compose.

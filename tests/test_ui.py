@@ -106,3 +106,30 @@ def test_the_agent_skill_points_at_the_deployment_that_serves_it(dist):
     assert r.text == "curl -s https://weathertop.example.com/v1/rates\n"
     assert r.headers["content-type"].startswith("text/markdown") and r.headers["cache-control"] == "no-cache"
     assert c.get("/llms.txt").text == "# Weathertop\n"
+
+
+def test_the_source_code_link_is_the_deployments_own_or_none(dist):
+    (dist / "index.html").write_text('<meta name="weathertop:source-url" content="__WEATHERTOP_SOURCE_URL__">')
+    (dist / "skill.md").write_text("metadata:\n  source: __WEATHERTOP_SOURCE_URL__\nbody\n")
+    (dist / "llms.txt").write_text("# Weathertop\nSource code: __WEATHERTOP_SOURCE_URL__\n## For agents\n")
+    public = TestClient(create_ui_app(dist))
+    assert 'content="https://github.com/blakemartz/weathertop"' in public.get("/").text
+    assert "  source: https://github.com/blakemartz/weathertop\n" in public.get("/skill.md").text
+    own = TestClient(create_ui_app(dist, source_url="https://git.example.com/a/b?x=1&y=2"))
+    assert 'content="https://git.example.com/a/b?x=1&amp;y=2"' in own.get("/rates").text
+    assert "Source code: https://git.example.com/a/b?x=1&y=2\n" in own.get("/llms.txt").text
+    # Empty: no link anywhere. The app hides its links; the files lose the lines that named it.
+    none = TestClient(create_ui_app(dist, source_url=""))
+    assert 'content=""' in none.get("/").text
+    assert none.get("/skill.md").text == "metadata:\nbody\n"
+    assert none.get("/llms.txt").text == "# Weathertop\n## For agents\n"
+    with pytest.raises(ValueError, match="WEATHERTOP_UI_SOURCE_URL"):
+        create_ui_app(dist, source_url='javascript:alert(1)')
+
+
+def test_the_ui_and_its_server_agree_on_the_default_source_url():
+    from pathlib import Path
+
+    from weathertop.ui import PUBLIC_SOURCE_URL
+    source_ts = (Path(__file__).resolve().parents[1] / "ui/src/lib/source.ts").read_text()
+    assert f'PUBLIC_SOURCE_URL = "{PUBLIC_SOURCE_URL}"' in source_ts

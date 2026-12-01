@@ -3,7 +3,8 @@
 serve    run the API (uvicorn); settings from WEATHERTOP_* (settings.py)
 ui       run the UI server (ui.py): the built app from WEATHERTOP_UI_DIR (default /app/ui, where the image has
          it), the API's paths forwarded to WEATHERTOP_UI_API_URL when it's set, and a deployment's own
-         /branding/theme.css from WEATHERTOP_UI_BRANDING_DIR when it's set
+         /branding/theme.css from WEATHERTOP_UI_BRANDING_DIR when it's set. It links to the source code at
+         WEATHERTOP_UI_SOURCE_URL (unset: the public repository; empty: no links)
 openapi  print the OpenAPI document as YAML (scripts/run.sh openapi writes api/openapi.yaml)
 """
 
@@ -41,12 +42,13 @@ def main() -> None:
     if args.cmd == "ui":
         import os
 
-        from .ui import create_ui_app
+        from .ui import PUBLIC_SOURCE_URL, create_ui_app
 
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
         app = create_ui_app(os.environ.get("WEATHERTOP_UI_DIR", "/app/ui"),
                             os.environ.get("WEATHERTOP_UI_API_URL") or None,
-                            branding_dir=os.environ.get("WEATHERTOP_UI_BRANDING_DIR") or None)
+                            branding_dir=os.environ.get("WEATHERTOP_UI_BRANDING_DIR") or None,
+                            source_url=os.environ.get("WEATHERTOP_UI_SOURCE_URL", PUBLIC_SOURCE_URL).strip())
         uvicorn.run(app, host=args.host, port=args.port, log_level="info", proxy_headers=True,
                     forwarded_allow_ips="*")
         return

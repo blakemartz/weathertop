@@ -35,6 +35,8 @@ services:
       WEATHERTOP_UI_API_URL: http://api:8000
       # Your own colours: mount a directory with a theme.css and name it here (docs/deployment.md).
       # WEATHERTOP_UI_BRANDING_DIR: /branding
+      # The source code the UI links to: unset is the public repository; set it empty in .env for no links.
+      WEATHERTOP_UI_SOURCE_URL: ${WEATHERTOP_UI_SOURCE_URL-https://github.com/blakemartz/weathertop}
     ports:
       - "127.0.0.1:${WEATHERTOP_PORT:-8090}:8000"
     depends_on: [api]

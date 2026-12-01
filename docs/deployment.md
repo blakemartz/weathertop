@@ -142,6 +142,7 @@ the UI to http://localhost:8090.
 | A TLS-inspecting proxy | `EGRESS_CA_BUNDLE`: a CA bundle that trusts it. The image build gives it to pip and npm (a build secret, not a layer); `apply` puts it in the ConfigMap `egress-ca`, and `k8s/components/egress-ca` points the API at it. Run by hand: `WEATHERTOP_CA_BUNDLE`. | `.env` / `site.env` |
 | Identifying yourself to the providers | `WEATHERTOP_USER_AGENT` | settings |
 | Your colours | `WEATHERTOP_UI_BRANDING_DIR` (below) | the UI |
+| Your own source code link, or none | `WEATHERTOP_UI_SOURCE_URL` (below) | the UI |
 
 "Settings" means the API's environment: `.env` for `scripts/run.sh dev` and Compose, the `weathertop-settings`
 ConfigMap in a cluster. `.env.example` lists all of them.
@@ -159,3 +160,17 @@ served instead, with no rebuild:
 
 The variables are in `ui/src/index.css`. The Content-Security-Policy allows only the site's own origin, so a
 theme can't load external fonts or images.
+
+### The source code link
+
+The UI links to its source code in five places:
+- the header's icon;
+- the footer;
+- the `npx skills add` command on `/learn/agents`;
+- `/llms.txt`;
+- the `source` line of `/skill.md`.
+
+The link is `WEATHERTOP_UI_SOURCE_URL`, an http(s) URL; unset, it is the public repository. Set it to your
+own fork or mirror (the GitHub mark is shown only for a github.com URL), or set it empty to show none. In
+Compose, set it in `.env` (`WEATHERTOP_UI_SOURCE_URL=` for none). In a cluster, set it on the
+`weathertop-ui` Deployment, as `sites/example` does.

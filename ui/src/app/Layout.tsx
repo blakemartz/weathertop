@@ -1,8 +1,10 @@
+import { CodeIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { GitHubMark } from "@/components/GitHubMark";
 import { Logo } from "@/components/Logo";
+import { gitHubRepository, sourceUrl } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
 const EXPLORE = [
@@ -13,8 +15,13 @@ const EXPLORE = [
   { to: "/sources", label: "Sources" },
 ];
 
-/** The project's source code. */
-const REPOSITORY = "https://github.com/blakemartz/weathertop";
+/** The source code link, unless the deployment shows none (WEATHERTOP_UI_SOURCE_URL). */
+function sourceLink() {
+  const url = sourceUrl();
+  if (!url) return null;
+  const onGitHub = gitHubRepository(url) !== null;
+  return { url, onGitHub, label: onGitHub ? "Weathertop on GitHub" : "Weathertop's source code" };
+}
 
 /** The active item differs by colour only: a bolder weight would widen it and shift the items after it. */
 function navClass({ isActive }: { isActive: boolean }) {
@@ -38,6 +45,7 @@ export function Layout() {
   const { pathname } = useLocation();
   // "Docs" is every page under /learn but the reference, which has its own link.
   const inDocs = pathname.startsWith("/learn") && !pathname.startsWith("/learn/reference");
+  const source = sourceLink();
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded focus:bg-background focus:p-2">
@@ -65,9 +73,11 @@ export function Layout() {
                 API reference
               </NavLink>
             </nav>
-            <a href={REPOSITORY} className="self-center text-muted-foreground transition-colors hover:text-foreground" aria-label="Weathertop on GitHub" title="Weathertop on GitHub">
-              <GitHubMark className="size-5" />
-            </a>
+            {source && (
+              <a href={source.url} className="self-center text-muted-foreground transition-colors hover:text-foreground" aria-label={source.label} title={source.label}>
+                {source.onGitHub ? <GitHubMark className="size-5" /> : <CodeIcon className="size-5" aria-hidden="true" />}
+              </a>
+            )}
           </div>
         </div>
         <nav aria-label="Explore" className="flex gap-4 overflow-x-auto border-t px-4 py-2 md:hidden">
@@ -90,9 +100,11 @@ export function Layout() {
           <Link className="hover:text-foreground" to="/sources">
             Source health
           </Link>
-          <a className="hover:text-foreground" href={REPOSITORY}>
-            Source code on GitHub
-          </a>
+          {source && (
+            <a className="hover:text-foreground" href={source.url}>
+              {source.onGitHub ? "Source code on GitHub" : "Source code"}
+            </a>
+          )}
         </div>
       </footer>
     </div>

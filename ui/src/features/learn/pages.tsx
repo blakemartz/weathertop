@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { CodeBlock } from "@/components/ApiCall";
 import { CopyButton } from "@/components/CopyButton";
+import { gitHubRepository, PUBLIC_SOURCE_URL, sourceUrl } from "@/lib/source";
 import { usePageTitle } from "@/lib/title";
 
 import skillSource from "virtual:agent-skill";
@@ -211,10 +212,12 @@ function FollowingChanges() {
 
 // The skill is written for the public instance; here it points at the deployment showing it, as /skill.md does.
 const skill = () => skillSource.replaceAll("https://weathertop.info", window.location.origin);
-const REPOSITORY = "blakemartz/weathertop";
 
 function Agents() {
   const origin = window.location.origin;
+  const source = sourceUrl();
+  // The skills CLI takes owner/repo on GitHub, or any git URL.
+  const installFrom = source && (gitHubRepository(source) ?? source);
   return (
     <Prose title="Use with AI agents" lead="One Markdown page teaches an agent the whole API: what to call, the rules for money and dates, and what each error means.">
       <p>
@@ -228,13 +231,17 @@ function Agents() {
       <h2>Install it as a skill</h2>
       <p>For Claude Code, in your home folder (every project) or a project's <code>.claude/skills/</code>:</p>
       <CodeBlock code={`mkdir -p ~/.claude/skills/weathertop\ncurl -fsSL ${origin}/skill.md -o ~/.claude/skills/weathertop/SKILL.md`} />
-      <p>
-        For Codex, Cursor, OpenCode and the other agents the <code>skills</code> CLI supports, from the
-        repository (it asks which agents; <code>-g</code> installs it for your user rather than the project):
-      </p>
-      <CodeBlock code={`npx skills add ${REPOSITORY}`} />
-      {origin !== "https://weathertop.info" && (
-        <p>That copy points at the public instance, weathertop.info; the <code>curl</code> above gets one that points here.</p>
+      {installFrom && (
+        <>
+          <p>
+            For Codex, Cursor, OpenCode and the other agents the <code>skills</code> CLI supports, from the
+            repository (it asks which agents; <code>-g</code> installs it for your user rather than the project):
+          </p>
+          <CodeBlock code={`npx skills add ${installFrom}`} />
+          {source === PUBLIC_SOURCE_URL && origin !== "https://weathertop.info" && (
+            <p>That copy points at the public instance, weathertop.info; the <code>curl</code> above gets one that points here.</p>
+          )}
+        </>
       )}
       <h2>Or paste it in</h2>
       <p>
