@@ -90,7 +90,8 @@ def _filled(page: bytes, scope: Scope, source_url: str, is_html: bool) -> bytes:
     url = origin + html.escape(scope.get("path", "/"), quote=True)
     page = page.replace(b"__WEATHERTOP_URL__", url.encode()).replace(b"__WEATHERTOP_ORIGIN__", origin.encode())
     if not source_url and not is_html:
-        return b"".join(line for line in page.splitlines(keepends=True) if b"__WEATHERTOP_SOURCE_URL__" not in line)
+        kept = b"".join(line for line in page.splitlines(keepends=True) if b"__WEATHERTOP_SOURCE_URL__" not in line)
+        return re.sub(rb"\n{3,}", b"\n\n", kept)  # no blank line left doubled where one was taken out
     source = html.escape(source_url, quote=True) if is_html else source_url
     return page.replace(b"__WEATHERTOP_SOURCE_URL__", source.encode())
 

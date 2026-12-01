@@ -210,8 +210,14 @@ function FollowingChanges() {
   );
 }
 
-// The skill is written for the public instance; here it points at the deployment showing it, as /skill.md does.
-const skill = () => skillSource.replaceAll("https://weathertop.info", window.location.origin);
+// The skill is written for the public instance and repository; here it points at the deployment showing it and
+// its source code link, or leaves out the lines naming the repository when there is none, as /skill.md does.
+export function skillText(origin: string, source: string | null): string {
+  const text = skillSource.replaceAll("https://weathertop.info", origin);
+  if (source) return text.replaceAll(PUBLIC_SOURCE_URL, source);
+  return text.split("\n").filter((line) => !line.includes(PUBLIC_SOURCE_URL)).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+const skill = () => skillText(window.location.origin, sourceUrl());
 
 function Agents() {
   const origin = window.location.origin;

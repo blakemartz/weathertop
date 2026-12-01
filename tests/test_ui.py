@@ -111,7 +111,7 @@ def test_the_agent_skill_points_at_the_deployment_that_serves_it(dist):
 def test_the_source_code_link_is_the_deployments_own_or_none(dist):
     (dist / "index.html").write_text('<meta name="weathertop:source-url" content="__WEATHERTOP_SOURCE_URL__">')
     (dist / "skill.md").write_text("metadata:\n  source: __WEATHERTOP_SOURCE_URL__\nbody\n")
-    (dist / "llms.txt").write_text("# Weathertop\nSource code: __WEATHERTOP_SOURCE_URL__\n## For agents\n")
+    (dist / "llms.txt").write_text("# Weathertop\n\nSource code: __WEATHERTOP_SOURCE_URL__\n\n## For agents\n")
     public = TestClient(create_ui_app(dist))
     assert 'content="https://github.com/blakemartz/weathertop"' in public.get("/").text
     assert "  source: https://github.com/blakemartz/weathertop\n" in public.get("/skill.md").text
@@ -122,7 +122,7 @@ def test_the_source_code_link_is_the_deployments_own_or_none(dist):
     none = TestClient(create_ui_app(dist, source_url=""))
     assert 'content=""' in none.get("/").text
     assert none.get("/skill.md").text == "metadata:\nbody\n"
-    assert none.get("/llms.txt").text == "# Weathertop\n## For agents\n"
+    assert none.get("/llms.txt").text == "# Weathertop\n\n## For agents\n"  # one blank line, not two
     with pytest.raises(ValueError, match="WEATHERTOP_UI_SOURCE_URL"):
         create_ui_app(dist, source_url='javascript:alert(1)')
 

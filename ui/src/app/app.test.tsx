@@ -2,6 +2,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { META, mockBackend, problem, PROVIDERS, rateCard, version } from "@/test/backend";
+import { skillText } from "@/features/learn/pages";
+import { sourceUrl } from "@/lib/source";
 import { renderApp } from "@/test/render";
 
 const NO_CHANGES = { changes: [], next_after: null, next_before: null, meta: META };
@@ -149,6 +151,7 @@ describe("Source code links", () => {
     expect(await screen.findByRole("heading", { name: "Use with AI agents" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Weathertop's source code" })).toHaveAttribute("href", "https://git.example.com/tools/weathertop");
     expect(screen.getByText("npx skills add https://git.example.com/tools/weathertop")).toBeInTheDocument();
+    expect(skillText("https://prices.example.com", sourceUrl())).toContain("source: https://git.example.com/tools/weathertop\n");
     remove();
   });
 
@@ -159,6 +162,10 @@ describe("Source code links", () => {
     expect(screen.queryByRole("link", { name: /GitHub|source code/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Source code/)).not.toBeInTheDocument();
     expect(screen.queryByText(/npx skills add/)).not.toBeInTheDocument();
+    // The skill the page copies and shows names no repository either.
+    const text = skillText("https://prices.example.com", sourceUrl());
+    expect(text).not.toContain("github.com");
+    expect(text).toContain("homepage: https://prices.example.com\n---");
     remove();
   });
 });
