@@ -109,7 +109,7 @@ The full contract is in [`api/openapi.yaml`](api/openapi.yaml), generated from t
 curl -s localhost:8090/v1/estimates -H 'content-type: application/json' -d '{"items": [
   {"id": "row-1", "provider": "anthropic", "model": "claude-opus-4-6", "timestamp": "2026-02-01T10:00:00Z",
    "usage": {"input_tokens": 250000, "output_tokens": 1000}},
-  {"id": "row-2", "provider": "google", "model": "gemini-2.5-pro", "timestamp": "2026-11-01",
+  {"id": "row-2", "provider": "google", "model": "gemini-3.1-flash-lite", "timestamp": "2026-11-01",
    "usage": {"input_tokens": 100000, "cache_read_tokens": 20000, "output_tokens": 800},
    "price_context": {"processing": "batch"}}
 ]}'

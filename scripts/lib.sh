@@ -146,18 +146,25 @@ apply_and_wait() {
   done
 }
 
-# smoke <base-url> [curl args...]: the endpoints answer, with data.
+# smoke <base-url> [curl args...]: the endpoints answer, with data. It names no model: models come and go, and
+# a new deployment has no history of the ones that went, so it prices one the provider lists today.
 smoke() {
   local base=$1; shift
-  local out
+  local out model
   echo ">> smoke test $base"
   curl -fsS "$@" "$base/readyz" >/dev/null || { echo "FAIL /readyz"; return 1; }
   out=$(curl -fsS "$@" "$base/v1/providers") && grep -q '"github-copilot"' <<<"$out" || { echo "FAIL /v1/providers"; return 1; }
-  out=$(curl -fsS "$@" "$base/v1/rates?provider=anthropic&model=claude-opus-4-6") && grep -q '"input_tokens"' <<<"$out" \
-    || { echo "FAIL /v1/rates"; return 1; }
+  # Today's Anthropic rate cards: the first current model with an input price.
+  out=$(curl -fsS "$@" "$base/v1/rates?provider=anthropic") \
+    && model=$(python3 -c 'import json,sys
+cards = [r for r in json.load(sys.stdin)["rates"] if not r["deprecated"]
+         and any(p["dimension"] == "input_tokens" for p in r["version"]["prices"])]
+print(cards[0]["model"] if cards else "")' <<<"$out") && [[ -n $model ]] || { echo "FAIL /v1/rates: no current model"; return 1; }
+  # It prices, with no error.
   out=$(curl -fsS "$@" -X POST "$base/v1/estimates" -H 'content-type: application/json' \
-    -d '{"items":[{"provider":"google","model":"gemini-2.5-pro","usage":{"input_tokens":100000}}]}') \
-    && grep -q '"total":"0.125' <<<"$out" || { echo "FAIL /v1/estimates: $out"; return 1; }
+    -d "{\"items\":[{\"provider\":\"anthropic\",\"model\":\"$model\",\"usage\":{\"input_tokens\":1000}}]}") \
+    && grep -q '"errors":0' <<<"$out" && grep -q '"total":"[0-9]' <<<"$out" \
+    || { echo "FAIL /v1/estimates ($model): $out"; return 1; }
   curl -fsS "$@" "$base/v1/changes?limit=1" >/dev/null || { echo "FAIL /v1/changes"; return 1; }
   # The UI: the app at / and at a deep link, with its CSP; one of its assets.
   out=$(curl -fsS -D - "$@" "$base/rates") && grep -q 'id="root"' <<<"$out" && grep -qi '^content-security-policy:' <<<"$out" \

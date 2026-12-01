@@ -208,3 +208,29 @@ def test_without_a_store_history_is_kept_in_memory():
     m = repo.find_model("openai", "gpt-4o")
     assert m.prices_at(date(2026, 11, 16))["input_mtok"].base == 3
     assert m.prices_at(date(2026, 11, 17))["input_mtok"].base == 4
+
+
+def test_a_database_that_comes_back_is_caught_up_before_the_next_refresh(tmp_path):
+    import asyncio
+    import dataclasses
+
+    missing = tmp_path / "not-yet"
+    repo = _repo(f"sqlite:///{missing / 'weathertop.sqlite'}")
+    repo.settings = dataclasses.replace(repo.settings, retry_seconds=0.01)
+    repo.set_result("fake-openai", result("3"), T0)
+    assert repo.store_status().pending_writes == 1
+
+    async def database_back_soon():
+        waiting = asyncio.create_task(repo.wait(3600))  # an hour to the next refresh
+        await asyncio.sleep(0.05)
+        missing.mkdir()  # the database comes up
+        for _ in range(200):
+            if repo.store_status().open:
+                break
+            await asyncio.sleep(0.01)
+        st = repo.store_status()
+        assert (st.open, st.pending_writes, st.snapshots) == (True, 0, 1)
+        assert not waiting.done()  # caught up, and still waiting for the refresh
+        waiting.cancel()
+
+    asyncio.run(database_back_soon())

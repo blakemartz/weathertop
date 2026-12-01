@@ -91,7 +91,7 @@ class StoreStatus:
     restored_at: datetime | None = None  # when the history was last rebuilt from it
     snapshots: int = 0  # distinct results, all sources
     changes: int = 0
-    pending_writes: int = 0  # waiting for the database
+    pending_writes: int = 0  # waiting for the database (retried every retry_seconds)
     last_write_at: datetime | None = None
     last_error: str | None = None
 
@@ -480,12 +480,28 @@ class InMemoryRepository:
         self.rebuild()
         return ok
 
+    def _store_waiting(self) -> bool:
+        """The database is configured but not open, or writes are waiting for it."""
+        return self._store is not None and (not self._store.is_open or bool(self._pending))
+
+    async def wait(self, seconds: float) -> None:
+        """Sleep until the next refresh. Meanwhile, while the database is down or writes wait for it, try it
+        again every retry_seconds, so it catches up within a minute of coming back, not at the next refresh."""
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + seconds
+        while (left := deadline - loop.time()) > 0:
+            if not self._store_waiting():
+                await asyncio.sleep(left)
+                return
+            await asyncio.sleep(min(left, self.settings.retry_seconds))
+            await asyncio.to_thread(self.sync_store)
+
     async def run(self) -> None:
         """Refresh forever: every refresh_seconds; every retry_seconds while nothing has loaded yet. A source
         that keeps failing is retried on the normal cycle, so it can't make the
-        service hammer the others."""
+        service hammer the others. The database is retried every retry_seconds while it's down (wait)."""
         await asyncio.to_thread(self.sync_store)  # the stored history first, before the first collection
         async with http_client(self.settings.http_timeout, self.settings.ca_bundle, self.settings.user_agent) as client:
             while True:
                 await self.refresh(client)
-                await asyncio.sleep(self.settings.refresh_seconds if self.ready() else self.settings.retry_seconds)
+                await self.wait(self.settings.refresh_seconds if self.ready() else self.settings.retry_seconds)

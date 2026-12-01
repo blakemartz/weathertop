@@ -165,9 +165,9 @@ process's start.
   memory, and re-parses genai-prices from its stored document, all before the first collection. After that
   it serves from memory and writes behind.
 - **Serving never waits on the database.** If the database is unreachable at startup, the service serves from
-  the live sources and tries to open it again on each refresh. A write that fails is kept and replayed in
-  order on the next refresh (`pending_writes` in `/v1/sources`); after a catch-up the history is rebuilt from
-  the store. The database is not part of `/readyz`.
+  the live sources and tries to open it again every minute (`WEATHERTOP_RETRY_SECONDS`) until it opens. A
+  write that fails is kept and replayed in order on the same schedule (`pending_writes` in `/v1/sources`);
+  after a catch-up the history is rebuilt from the store. The database is not part of `/readyz`.
 - **`RateRepository` (`repo.py`) is the only way the API and the pricing engine read rates.**
 
 ## API contract
