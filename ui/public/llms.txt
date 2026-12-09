@@ -1,6 +1,6 @@
 # Weathertop
 
-> The current and past list prices of AI models, read from each provider's official pricing pages (OpenAI, Anthropic, Google Gemini API, Google Vertex AI, GitHub Copilot, Devin, xAI, TypeSafe), and the cost of usage at the rates of the day it happened. A free JSON API, no key needed.
+> The current and past list prices of AI models, read from each provider's official pricing pages (OpenAI, Anthropic, Google Gemini API, Google Vertex AI, GitHub Copilot, Devin, xAI, TypeSafe, Tavily), and the cost of usage at the rates of the day it happened. A free JSON API, no key needed.
 
 Prices are decimal strings in USD per `per` units. Send usage to `POST /v1/estimates` rather than computing costs yourself: it handles long-context tiers, variants such as batch, and caching. The docs at /learn are a JavaScript app for people; the skill below covers the same ground in Markdown.
 

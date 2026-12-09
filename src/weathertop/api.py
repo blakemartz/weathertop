@@ -442,7 +442,8 @@ def create_app(settings: Settings | None = None, repo: RateRepository | None = N
         summary="Current and historical AI provider rate cards, and the cost of usage.",
         description=(
             "Prices parsed from each provider's official pricing pages (OpenAI, Anthropic, Google Gemini API, "
-            "Google Vertex AI incl. Claude on Vertex, GitHub Copilot, Devin, xAI, TypeSafe), refreshed hourly. "
+            "Google Vertex AI incl. Claude on Vertex, GitHub Copilot, Devin, xAI, TypeSafe, Tavily), refreshed "
+            "hourly. "
             "Every distinct result is stored with the documents it came from, so the history of the "
             "official prices grows from the day each was first observed (`basis: observed`), and "
             "GET /v1/changes lists what changed. History before that comes from genai-prices and is labelled "

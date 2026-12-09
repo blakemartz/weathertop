@@ -58,6 +58,7 @@ Every deployment serves it at `/skill.md`, pointing at itself, and an index for 
 | Devin | `devin` | docs.devin.ai: billing and models (self-serve and Enterprise rates) |
 | xAI | `xai` | docs.x.ai: models and pricing |
 | TypeSafe | `typesafe` | docs.typesafe.ai: models |
+| Tavily | `tavily` | docs.tavily.com: API credits (a price per credit) |
 
 ## How it works
 

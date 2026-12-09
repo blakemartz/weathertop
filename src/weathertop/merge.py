@@ -42,6 +42,7 @@ PROVIDER_NAMES = {
     "devin": "Devin (Cognition)",
     "xai": "xAI",
     "typesafe": "TypeSafe",
+    "tavily": "Tavily",
 }
 
 

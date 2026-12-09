@@ -289,3 +289,7 @@ cache_storage_token_hours:
   per: 1_000_000
   price_key: cache_storage_mtok_hours
   dimensions: { family: cache_storage }
+# Tavily's API credits: each call uses a number of them, and the API reports how many.
+credits:
+  per: 1
+  dimensions: { family: credits }

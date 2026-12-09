@@ -1,6 +1,6 @@
 ---
 name: weathertop
-description: Look up the current and past list prices of AI models (OpenAI, Anthropic, Google Gemini API, Google Vertex AI, GitHub Copilot, Devin, xAI, TypeSafe) and price token usage at the rates of the day it happened, through the free Weathertop API (no key). Use when asked what a model costs or cost on a date, how its prices changed, what announced price changes are coming, or what some usage, a usage export or a workload costs or would cost.
+description: Look up the current and past list prices of AI models (OpenAI, Anthropic, Google Gemini API, Google Vertex AI, GitHub Copilot, Devin, xAI, TypeSafe) and of Tavily's API credits, and price usage at the rates of the day it happened, through the free Weathertop API (no key). Use when asked what a model costs or cost on a date, how its prices changed, what announced price changes are coming, or what some usage, a usage export or a workload costs or would cost.
 license: Apache-2.0
 metadata:
   homepage: https://weathertop.info
@@ -43,8 +43,11 @@ the day it happened.
 | `devin` | Devin (Cognition) |
 | `xai` | xAI (Grok) |
 | `typesafe` | TypeSafe (Jev) |
+| `tavily` | Tavily (web search for agents), priced per API credit |
 
 The same model can cost differently through different providers (Claude on `anthropic` and on `google-vertex`).
+Tavily has one rate card, `credits`: send the credits its responses report (`usage.credits`) in the `credits`
+bucket. Its notes say how many credits each kind of call uses.
 
 ```sh
 curl -s "https://weathertop.info/v1/providers"
@@ -111,6 +114,7 @@ curl -s https://weathertop.info/v1/estimates -H 'content-type: application/json'
 **Usage buckets are disjoint:** count each token in exactly one bucket, the most specific one. The buckets:
 - `input_tokens` (uncached input) and `output_tokens`
 - `cache_read_tokens`, `cache_write_tokens` (5-minute) and `cache_write_1h_tokens`
+- `credits` (Tavily)
 - others such as audio and image: `GET /v1/dimensions` lists them all
 
 Map provider usage like this:

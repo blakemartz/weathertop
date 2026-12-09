@@ -42,6 +42,7 @@ const DIMENSIONS: Record<string, string> = {
   output_image_tokens: "Image output",
   web_searches: "Web search",
   requests: "Requests",
+  credits: "Credits",
 };
 
 /** "cache_read_tokens" -> "Cached input"; an unknown dimension as words. */
@@ -58,6 +59,7 @@ const PROVIDERS: Record<string, string> = {
   devin: "Devin",
   xai: "xAI",
   typesafe: "TypeSafe",
+  tavily: "Tavily",
 };
 
 export function providerLabel(id: string): string {

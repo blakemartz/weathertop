@@ -48,6 +48,7 @@ PRIMARY_MODULES = [
     "primary_devin",
     "primary_xai",
     "primary_typesafe",
+    "primary_tavily",
 ]
 
 

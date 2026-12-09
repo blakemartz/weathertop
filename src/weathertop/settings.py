@@ -16,7 +16,8 @@ def _list(value: str) -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     providers: list[str] = field(default_factory=lambda: [
-        "openai", "anthropic", "google", "google-vertex", "github-copilot", "devin", "xai", "typesafe"])
+        "openai", "anthropic", "google", "google-vertex", "github-copilot", "devin", "xai", "typesafe",
+        "tavily"])
     collectors: list[str] | None = None  # primary collector ids to run; None: all (repo.PRIMARY_MODULES)
     genai_prices_url: str = GENAI_PRICES_URL  # secondary: history backfill, fallback, cross-check; "" disables
     litellm_url: str = LITELLM_URL  # cross-check only; "" disables

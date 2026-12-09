@@ -16,7 +16,7 @@ One image (`Dockerfile`) with two roles, and a database:
 
 Outgoing access the API needs (HTTPS): the providers' documentation sites (`developers.openai.com`,
 `platform.claude.com`, `aistudio.google.com`, `cloud.google.com`, `docs.devin.ai`, `docs.x.ai`,
-`docs.typesafe.ai`), `api.github.com` and
+`docs.typesafe.ai`, `docs.tavily.com`), `api.github.com` and
 `raw.githubusercontent.com`. `GET /v1/sources` shows each source's URL and last error.
 
 ## Docker Compose

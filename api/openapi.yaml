@@ -3,8 +3,8 @@ info:
   title: Weathertop
   summary: Current and historical AI provider rate cards, and the cost of usage.
   description: 'Prices parsed from each provider''s official pricing pages (OpenAI, Anthropic, Google Gemini API, Google Vertex
-    AI incl. Claude on Vertex, GitHub Copilot, Devin, xAI, TypeSafe), refreshed hourly. Every distinct result is stored with
-    the documents it came from, so the history of the official prices grows from the day each was first observed (`basis:
+    AI incl. Claude on Vertex, GitHub Copilot, Devin, xAI, TypeSafe, Tavily), refreshed hourly. Every distinct result is stored
+    with the documents it came from, so the history of the official prices grows from the day each was first observed (`basis:
     observed`), and GET /v1/changes lists what changed. History before that comes from genai-prices and is labelled (`basis:
     secondary`). genai-prices and LiteLLM are cross-checked live (GET /v1/drift). Prices are decimal strings in USD. For AI
     agents: /skill.md is a one-page guide to this API (an Agent Skills SKILL.md), and /llms.txt an index.'

@@ -12,6 +12,7 @@ from weathertop import primary_copilot as pc
 from weathertop import primary_devin as pdv
 from weathertop import primary_google as pg
 from weathertop import primary_openai as po
+from weathertop import primary_tavily as ptv
 from weathertop import primary_typesafe as pt
 from weathertop import primary_xai as px
 from weathertop.api import create_app
@@ -41,6 +42,7 @@ FILES = {
     px.MODELS_URL: "xai/models.md",
     px.PRICING_URL: "xai/pricing.md",
     pt.MODELS_URL: "typesafe/models.md",
+    ptv.CREDITS_URL: "tavily/api-credits.md",
 }
 D = Decimal
 
@@ -52,14 +54,14 @@ async def fetch(url: str) -> bytes:
 def test_discovery_finds_every_collector():
     assert {c.id for c in discover_collectors()} == {
         "anthropic-docs", "openai-docs", "gemini-api-docs", "vertex-docs", "github-docs-copilot", "devin-docs",
-        "xai-docs", "typesafe-docs"}
+        "xai-docs", "typesafe-docs", "tavily-docs"}
 
 
 @pytest.fixture(scope="module")
 def primary():
     collectors = [pa.AnthropicDocsCollector(), po.OpenAIDocsCollector(), pg.GeminiApiCollector(),
                   pg.VertexCollector(), pc.CopilotCollector(history=False), pdv.DevinCollector(),
-                  px.XaiDocsCollector(), pt.TypeSafeDocsCollector()]
+                  px.XaiDocsCollector(), pt.TypeSafeDocsCollector(), ptv.TavilyDocsCollector()]
     repo = InMemoryRepository(Settings(refresh_on_start=False), collectors=collectors)
     repo.load("genai-prices", fixture_bytes("genai-prices-v2.json"))
     repo.load("litellm", fixture_bytes("litellm.json"))
@@ -72,7 +74,7 @@ def primary():
 def test_every_provider_served_from_its_own_source(primary):
     providers = {p["id"]: p for p in primary.get("/v1/providers").json()["providers"]}
     assert set(providers) == {"openai", "anthropic", "google", "google-vertex", "github-copilot", "devin", "xai",
-                              "typesafe"}
+                              "typesafe", "tavily"}
     assert not any(p["fallback"] for p in providers.values())
     assert providers["google-vertex"]["sources"] == ["vertex-docs"]
 
@@ -105,6 +107,7 @@ def test_estimate_across_primary_providers(primary):
          "price_context": {"processing": "batch"}},
         {"id": "jev", "provider": "typesafe", "model": "jev-latest",
          "usage": {"input_tokens": 1_000_000_000, "output_tokens": 1_000_000}},
+        {"id": "tavily", "provider": "tavily", "model": "credits", "usage": {"credits": 125}},
     ]
     out = {i["id"]: i for i in primary.post("/v1/estimates", json={"items": items}).json()["items"]}
     assert all(i["error"] is None for i in out.values()), out
@@ -113,6 +116,7 @@ def test_estimate_across_primary_providers(primary):
     assert D(out["grok-long"]["total"]) == D("0.2") * 4 + 12
     assert D(out["grok-batch"]["total"]) == D("0.16")  # 20% off $2.00
     assert D(out["jev"]["total"]) == D("42")  # $42 per billion input tokens; output is free
+    assert D(out["tavily"]["total"]) == D("1")  # 125 credits at $0.008
     api_opus = primary.get("/v1/rates", params={"provider": "anthropic", "model": "claude-opus-4-6"}).json()
     base = next(p for p in api_opus["rates"][0]["version"]["prices"] if p["dimension"] == "input_tokens")["price"]
     assert D(out["vertex"]["total"]) == D(base) * D("1.1")  # regional = global + 10% on Vertex
@@ -141,7 +145,7 @@ def test_every_primary_result_survives_a_restart_through_the_store(tmp_path):
     url = f"sqlite:///{tmp_path / 'weathertop.sqlite'}"
     collectors = [pa.AnthropicDocsCollector(), po.OpenAIDocsCollector(), pg.GeminiApiCollector(),
                   pg.VertexCollector(), pc.CopilotCollector(history=False), pdv.DevinCollector(),
-                  px.XaiDocsCollector(), pt.TypeSafeDocsCollector()]
+                  px.XaiDocsCollector(), pt.TypeSafeDocsCollector(), ptv.TavilyDocsCollector()]
 
     def repo():
         r = InMemoryRepository(Settings(refresh_on_start=False, litellm_url="", database_url=url),
@@ -154,7 +158,7 @@ def test_every_primary_result_survives_a_restart_through_the_store(tmp_path):
     for c in collectors:
         first.set_result(c.id, asyncio.run(c.collect(fetch)))
     again = repo()
-    assert again.ready() and again.store_status().snapshots == 9
+    assert again.ready() and again.store_status().snapshots == 10
     for p in first.providers():
         q = again.provider(p.id)
         assert [m.id for m in q.models] == [m.id for m in p.models]
