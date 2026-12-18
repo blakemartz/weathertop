@@ -94,3 +94,50 @@ def test_unknown_layout_raises(old, new):
     assert old in MODELS, old
     with pytest.raises(CollectError):
         pt.parse(MODELS.replace(old, new, 1), today=TODAY)
+
+
+DEC17 = (FIXTURES / "models-2026-12-17.md").read_bytes()
+REGIONAL = {"region": "regional"}
+
+
+@pytest.fixture(scope="module")
+def dec17():
+    return pt.parse(DEC17, today=date(2026, 12, 17))
+
+
+def test_introductory_rate_then_the_standard_rate(dec17):
+    """'The introductory rate for jev-1.16.0 is $0.021 ... The standard rate of $0.042 ... starting January 1,
+    2027': the introductory price now, the standard price from that day, published."""
+    assert dec17.warnings == []
+    jev = {m.id: m for m in dec17.models}["jev-1.16.0"]
+    assert [(e.start_date, e.basis, e.prices["input_mtok"]) for e in jev.entries] == [
+        (None, "unknown", Price(D("0.021"))), (date(2027, 1, 1), "published", Price(D("0.042")))]
+    assert jev.prices_at(date(2026, 12, 31))["output_mtok"] == Price(D(0))
+    assert "Long-term support: LTSafe (24 months)" in jev.notes
+
+
+def test_us_only_endpoint_is_a_regional_variant(dec17):
+    models = {m.id: m for m in dec17.models}
+    assert list(models) == ["jev-1.16.0", "jev-1.14.0", "jev-1.13.0"]
+    assert models["jev-1.14.0"].prices_at(date(2026, 12, 17), REGIONAL)["input_mtok"] == Price(D("0.0462"))
+    jev = models["jev-1.16.0"]
+    assert jev.prices_at(date(2026, 12, 17), REGIONAL)["input_mtok"] == Price(D("0.0231"))
+    assert jev.prices_at(date(2027, 1, 1), REGIONAL)["input_mtok"] == Price(D("0.0462"))
+    assert not any("Long-term support" in n for n in models["jev-1.14.0"].notes)  # a dash: no note
+
+
+def test_a_promotion_that_disagrees_with_the_table_warns():
+    changed = DEC17.replace(b"The standard rate of \\$0.042", b"The standard rate of \\$0.05")
+    assert changed != DEC17
+    result = pt.parse(changed, today=date(2026, 12, 17))
+    jev = {m.id: m for m in result.models}["jev-1.16.0"]
+    assert len(jev.entries) == 1 and jev.entries[0].prices["input_mtok"] == Price(D("0.042"))
+    assert any("the table's price stands" in w for w in result.warnings)
+
+
+def test_an_unreadable_regional_multiple_warns():
+    changed = DEC17.replace("cost **1.1× the model’s rate**".encode(), b"cost a little more")
+    assert changed != DEC17
+    result = pt.parse(changed, today=date(2026, 12, 17))
+    assert all(m.variants == [] for m in result.models)
+    assert any("no regional variant" in w for w in result.warnings)

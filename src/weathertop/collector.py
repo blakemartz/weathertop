@@ -16,7 +16,7 @@ Conventions every collector follows:
     speed: fast                     Anthropic fast mode
     region: regional                a regional / data-residency endpoint, priced above global
                                     (Vertex non-global, Anthropic US-only inference, OpenAI data residency,
-                                    xAI's US endpoint)
+                                    xAI's US endpoint, TypeSafe's US-only endpoint)
     plan: enterprise                Devin enterprise per-token rates
 - A tier ({base, tiers:[{start, price}]}) switches the WHOLE request to the tier price once its input tokens
   exceed `start` (Anthropic, Gemini, OpenAI and xAI long context all work this way). A source's "over N" or

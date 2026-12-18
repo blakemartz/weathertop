@@ -201,3 +201,13 @@ def test_collect_fetches_both_pages():
     assert collector.id == "openai-docs" and collector.provider_id == "openai"
     assert set(collector.urls) == set(pages)
     assert len(result.models) >= collector.min_models
+
+
+def test_long_context_threshold_in_a_sentence():
+    """The 2026-12-17 page states the threshold as a sentence, not a footnote; both numbers must agree."""
+    page = (FIXTURES / "pricing-2026-12-17.md").read_bytes()
+    models = {m.id: m for m in po.parse(page, DEPRECATIONS).models}
+    assert models["gpt-6.3-astra"].entries[-1].prices["input_mtok"] == _long("8.00", "16.00")
+    assert models["gpt-5.6-sol"].entries[-1].prices["input_mtok"] == _long("5.00", "10.00")
+    with pytest.raises(CollectError, match="don't agree"):
+        po.parse(page.replace(b"Above 272,000 input tokens", b"Above 200,000 input tokens"), DEPRECATIONS)

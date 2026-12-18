@@ -2,8 +2,9 @@
 
 GeminiApiCollector ("gemini-api-docs", provider "google") reads the Gemini API pricing page. It moved from
 ai.google.dev/gemini-api/docs/pricing to aistudio.google.com/docs/pricing; the `.md.txt` variant is preferred
-and the HTML page is the fallback. The markdown is Markdoc now (`{% tabs %}`, `{% table %}` with `* cell`
-items); archived ai.google.dev copies use pipe tables; both parse. Prices "through <date>" / "starting <date>"
+and the HTML page is the fallback (it renders its tables in the browser now, so it holds none). The markdown
+has raw HTML tables, each after a bare line naming its tier; the Markdoc layout (`{% tab %}`, `{% table %}`)
+and the pipe tables of archived ai.google.dev copies parse too. Prices "through <date>" / "starting <date>"
 become published, scheduled entries.
 
 VertexCollector ("vertex-docs", provider "google-vertex") reads two server-rendered pages: the Google models
@@ -354,6 +355,8 @@ _GEMINI_TIERS: dict[str, When | None] = {
 _MARKDOC_SUP = re.compile(r"\{%\s*sup\s*%\}.*?\{%\s*/sup\s*%\}", re.S)  # footnote markers
 _MARKDOC_TAG = re.compile(r"\{%.*?%\}", re.S)
 _MARKDOC_TAB = re.compile(r'\{%\s*tab\s+title="([^"]*)"\s*%\}')
+_ANCHOR = re.compile(r"\s*\{#[^}]*\}\s*$")  # a heading's `{#id}`
+_LABEL = re.compile(r"[A-Z][A-Za-z]+(?: [A-Za-z]+){0,2}")  # a bare tab label line: "Standard", "Flex"
 
 
 def _untag(text: str) -> str:
@@ -384,22 +387,39 @@ def _markdoc_table(lines: list[str], i: int) -> tuple[list[list[str]], int]:
 
 
 def _md_sections(text: str) -> list[_Section]:
-    """The markdown page as sections: `## Model`, its `*[\\`id\\`]*` line, the tier (`### Tier`, or a Markdoc
-    `{% tab title="Tier" %}`) and its tables (pipe tables, or Markdoc `{% table %}` blocks).
+    """The markdown page as sections: `## Model`, its `*[\\`id\\`]*` line, the tier and its tables.
 
-    aistudio.google.com serves the Markdoc layout (since about November 2026); archived ai.google.dev copies
-    have the pipe-table one."""
+    Three layouts parse:
+    - raw HTML `<table>` blocks, each after a bare line naming its tier ("Standard", "Batch"), and headings
+      with `{#id}` anchors (aistudio.google.com's `.md.txt`);
+    - Markdoc: `{% tab title="Tier" %}` and `{% table %}` blocks of `* cell` items;
+    - `### Tier` headings and pipe tables (archived ai.google.dev copies)."""
     sections: list[_Section] = []
     h3: str | None = None
+    label: str | None = None  # the last bare label line since the last heading or table: an HTML table's tier
     lines = text.splitlines()
     i = 0
     while i < len(lines):
         line = lines[i]
         if line.startswith("## "):
-            sections.append(_Section(clean(_untag(line[3:]))))
-            h3 = None
+            sections.append(_Section(clean(_untag(_ANCHOR.sub("", line[3:])))))
+            h3 = label = None
         elif line.startswith("### "):
-            h3 = clean(_untag(line[4:]))
+            h3, label = clean(_untag(_ANCHOR.sub("", line[4:]))), None
+        elif line.strip().lower() == "<table>":
+            end = next((j for j in range(i + 1, len(lines)) if lines[j].strip().lower() == "</table>"), None)
+            if end is None:
+                raise CollectError(f"Gemini API pricing: a <table> at line {i + 1} has no </table>")
+            rows = next((ev[1] for ev in _walk("\n".join(lines[i:end + 1])) if ev[0] == "table"), [])
+            if sections and rows:
+                sections[-1].tables.append((None, label or h3, [[clean(c) for c in r] for r in rows]))
+            label = None
+            i = end + 1
+            continue
+        elif _LABEL.fullmatch(line.strip()) and not line.startswith((" ", "\t")):
+            label = line.strip()
+            if sections:
+                sections[-1].text.append(label + "\n")
         elif tab := _MARKDOC_TAB.search(line):
             h3 = tab.group(1).strip()
         elif re.match(r"\s*\{%\s*/tabs\s*%\}", line):

@@ -2,15 +2,23 @@
 
 What the page gives and how it is represented:
 - `## Current models` is a transposed table: one column per model (the header names it, "Jev 1.14"), one row
-  per attribute, keyed by the row label. "Model ID" is the model's id; "Price (per Btok / per Mtok)" gives the
-  input price twice ("$42 / $0.042"), and the two must agree (per Btok = 1,000 x per Mtok) -> input_mtok.
-  "Context length" ("64k per-request / 32k per-question") -> the per-request limit as the context window, and
-  the text as a note. "Input" and "Question types" are capabilities, not prices. Any other row label is a
-  layout change.
+  per attribute, keyed by the row label. "Model ID" is the model's id; "Standard price (per Btok / per Mtok)"
+  (or "Price (...)") gives the input price twice ("$42 / $0.042"), and the two must agree (per Btok = 1,000 x
+  per Mtok) -> input_mtok. "Context length" ("64k per-request / 32k per-question") -> the per-request limit as
+  the context window, and the text as a note. "Long-term support" ("LTSafe (24 months)", or a dash) is a note.
+  "Input" and "Question types" are capabilities, not prices. Any other row label is a layout change.
+- A promotion in a note above the table ("The introductory rate for `jev-1.16.0` is $0.021 per million input
+  tokens. The standard rate of $0.042 per million input tokens applies automatically starting January 1,
+  2027 ...") -> that model's price is the introductory rate, then the standard rate from the stated day
+  (`published`). A promotion that can't be read, names a model not in the table, or whose standard rate isn't
+  the table's is a warning, and the table's price stands.
 - The text under the table: "You pay per input token. Output tokens are free." -> output_mtok 0, stated
   explicitly. Without those sentences the output price is unknown, which is a layout change. Sentences that
   name a model ("Jev 1.14 is the newest Jev release, available from ...") are notes on it.
 - `### Long context` "costs the same per token" -> a note on every model (long context has no tier).
+- `## Regional endpoints` "Requests to this endpoint cost 1.1× the model's rate" (the US-only endpoint) -> a
+  {"region": "regional"} variant on every model at that multiple of each price. A section without a readable
+  multiple is a warning, and no variant.
 - `## Aliases` table (alias -> model id) -> model aliases.
 - Any other section that quotes a dollar amount is a warning.
 """
@@ -21,7 +29,7 @@ import re
 from datetime import date
 from decimal import Decimal
 
-from .catalog import Model, Price, PriceEntry, PriceSet
+from .catalog import Model, Price, PriceEntry, PriceSet, Variant
 from .collector import CollectError, CollectResult, Fetch
 from .parsing import Table, clean, dates_in, md_sections, md_tables, number
 
@@ -33,12 +41,19 @@ MODELS_URL = "https://docs.typesafe.ai/models.md"
 ROW_ID = "model id"
 ROW_PRICE = "price (per btok / per mtok)"
 ROW_CONTEXT = "context length"
-ROWS = {ROW_ID, ROW_PRICE, ROW_CONTEXT, "input", "question types"}
+ROW_LTS = "long-term support"
+ROWS = {ROW_ID, ROW_PRICE, ROW_CONTEXT, ROW_LTS, "input", "question types"}
+ROW_NAMES = {"standard price (per btok / per mtok)": ROW_PRICE}  # other labels for a row
+REGIONAL = {"region": "regional"}
 ALIAS_COLUMNS = ["alias", "points to", "meaning"]
 
 _AMOUNT = r"([0-9][0-9,]*(?:\.[0-9]+)?)"
 _PRICE = re.compile(r"^\$" + _AMOUNT + r"\s*/\s*\$" + _AMOUNT + r"$")
 _MODEL_ID = re.compile(r"[a-z0-9][a-z0-9.\-]*")
+_INTRO = re.compile(r"The introductory rate for ([a-z0-9][a-z0-9.\-]*) is \$" + _AMOUNT + r" per million input "
+                    r"tokens\. The standard rate of \$" + _AMOUNT + r" per million input tokens applies "
+                    r"(?:automatically )?(?:starting|from|on) ([A-Z][a-z]+ \d{1,2}, \d{4})")
+_MULTIPLE = re.compile(r"\bcost ([0-9]+(?:\.[0-9]+)?)\s*[×x] the model.s rate", flags=re.I)
 _CONTEXT = re.compile(r"^([0-9.]+\s*[kKmM]?) per-request / ([0-9.]+\s*[kKmM]?) per-question$")
 
 
@@ -99,7 +114,7 @@ def _columns(table: Table) -> list[dict[str, str]]:
     for row in table.rows:
         if len(row) != len(table.header):
             raise CollectError(f"typesafe: row {row} has {len(row)} cells, expected {len(table.header)}")
-        label = _norm(row[0])
+        label = ROW_NAMES.get(_norm(row[0]), _norm(row[0]))
         if label not in ROWS:
             raise CollectError(f"typesafe: unknown row {row[0]!r} in the Current models table")
         if label in seen:
@@ -146,6 +161,38 @@ def _aliases(tables: list[Table], warnings: list[str]) -> dict[str, list[str]]:
     return out
 
 
+def _promotions(section: str, warnings: list[str]) -> dict[str, tuple[Decimal, Decimal, date]]:
+    """Model id -> (introductory rate, standard rate, the day the standard rate starts), from the notes."""
+    quoted = " ".join(clean(re.sub(r"^\s*>\s?", "", line)) for line in section.splitlines()
+                      if line.lstrip().startswith(">"))
+    out: dict[str, tuple[Decimal, Decimal, date]] = {}
+    for m in _INTRO.finditer(quoted):
+        days = dates_in(m.group(4))
+        if len(days) != 1:
+            warnings.append(f"typesafe: can't read the day the standard rate starts: {m.group(0)!r}")
+            continue
+        out[m.group(1).lower()] = (_amount(m.group(2)), _amount(m.group(3)), days[0])
+    if not out and re.search(r"introductory rate", quoted, flags=re.I):
+        warnings.append(f"typesafe: a promotion this collector can't read; the table's prices stand: {quoted!r}")
+    return out
+
+
+def _regional_multiple(section: str | None, warnings: list[str]) -> Decimal | None:
+    """The US-only endpoint's multiple of the model's rate ("cost 1.1× the model's rate")."""
+    if section is None:
+        return None
+    m = _MULTIPLE.search(clean(section))
+    if not m:
+        warnings.append("typesafe: the Regional endpoints section gives no 'cost N× the model's rate'; "
+                        "no regional variant")
+        return None
+    return _amount(m.group(1))
+
+
+def _scaled(prices: PriceSet, factor: Decimal) -> PriceSet:
+    return {k: Price(p.base * factor) for k, p in prices.items()}
+
+
 def parse(body: bytes, *, today: date | None = None) -> CollectResult:
     """The models page -> models. `today` decides which availability dates are upcoming (default: today)."""
     today = today or date.today()
@@ -169,6 +216,8 @@ def parse(body: bytes, *, today: date | None = None) -> CollectResult:
         long_context = []
 
     aliases = _aliases(tables, warnings)
+    promotions = _promotions(sections.get("Current models", ""), warnings)
+    regional = _regional_multiple(sections.get("Regional endpoints"), warnings)
     ids: set[str] = set()
     models: list[Model] = []
     for col in columns:
@@ -179,11 +228,24 @@ def parse(body: bytes, *, today: date | None = None) -> CollectResult:
         if model_id in ids:
             raise CollectError(f"typesafe: model id {model_id} appears twice")
         ids.add(model_id)
-        prices: PriceSet = {
-            "input_mtok": Price(_input_price(col[ROW_PRICE], name)),
-            "output_mtok": Price(Decimal(0)),
-        }
+        standard = _input_price(col[ROW_PRICE], name)
+        prices: PriceSet = {"input_mtok": Price(standard), "output_mtok": Price(Decimal(0))}
+        entries = [PriceEntry(None, prices, "unknown", ID)]
+        if promo := promotions.get(model_id):
+            intro, promo_standard, start = promo
+            if promo_standard != standard:
+                warnings.append(f"typesafe: {name}'s promotion ends at ${promo_standard} per Mtok, but the table "
+                                f"says ${standard}; the table's price stands")
+            else:
+                entries = [PriceEntry(None, {**prices, "input_mtok": Price(intro)}, "unknown", ID),
+                           PriceEntry(start, prices, "published", ID)]
+        # Latest first: the first variant in effect on a day wins.
+        variants = [Variant(REGIONAL, _scaled(e.prices, regional), e.start_date, e.basis, ID)
+                    for e in reversed(entries)] if regional is not None else []
         notes = [s for s in prose if mentions(s, name)]
+        lts = col.get(ROW_LTS, "")
+        if lts and clean(lts) not in ("—", "-", "–"):
+            notes.append(f"Long-term support: {clean(lts)}")
         for note in notes:
             if any(d > today for d in dates_in(note)):
                 warnings.append(f"typesafe: {name} isn't available yet: {note}")
@@ -206,13 +268,15 @@ def parse(body: bytes, *, today: date | None = None) -> CollectResult:
             deprecated=False,
             price_comments=None,
             match=None,
-            entries=[PriceEntry(None, prices, "unknown", ID)],
-            variants=[],
+            entries=entries,
+            variants=variants,
             aliases=[a for a in aliases.get(model_id, []) if a != model_id],
             source=ID,
             source_url=MODELS_URL,
             notes=list(dict.fromkeys(notes)),
         ))
+    for model_id in promotions.keys() - ids:
+        warnings.append(f"typesafe: a promotion names {model_id}, which isn't in the Current models table")
     for target, names in aliases.items():
         if target not in ids:
             warnings.append(f"typesafe: aliases {names} point to {target}, which isn't in the Current models table")

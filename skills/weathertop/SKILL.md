@@ -133,7 +133,8 @@ Map provider usage like this:
 - `{"processing": "batch"}`
 - `{"service_tier": "flex"}`, or `"priority"`, `"fast"`, `"ultrafast"`
 - `{"speed": "fast"}`: Anthropic fast mode
-- `{"region": "regional"}`: Vertex non-global endpoints, Anthropic US-only inference, xAI's US endpoint
+- `{"region": "regional"}`: Vertex non-global endpoints, Anthropic US-only inference, xAI's US endpoint,
+  TypeSafe's US-only endpoint
 - `{"plan": "enterprise"}`: Devin
 
 If a model has no such variant on that day, the item says so in `warnings` and standard prices are used.

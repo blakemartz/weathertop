@@ -11,7 +11,9 @@ What is represented:
 - Text-token tables in "Flagship models" and "Specialized models": input, output, cached input
   (cache_read_mtok), "30m write" (cache_write_mtok) and "12h write" (cache_write_12h_mtok). Wide tables give
   "Short context ..." and "Long context ..." columns; rows "(short context)" / "(long context)" do the same.
-  Long context is a tier starting at the threshold of the footnote "Short context: ≤272K input tokens."
+  Long context is a tier starting at the threshold the page states: "use Short for requests with up to 272,000
+  input tokens ... Above 272,000 input tokens, Long rates apply" (or a footnote "Short context: ≤272K input
+  tokens.").
 - Speeds -> variants: Batch {"processing": "batch"}, Flex/Fast/Ultrafast {"service_tier": ...}.
 - A speed priced twice, under "<Speed> promotion pricing data" and "<Speed> list pricing data": the promotion
   prices are the current variant, and the list prices a variant from the date the text gives ("... through
@@ -197,8 +199,16 @@ def _column(header: str) -> tuple[str, str]:
 
 
 def long_context_threshold(text: str) -> int | None:
-    """'Short context: ≤272K input tokens.' -> 272000."""
+    """'Short context: ≤272K input tokens.', or 'use **Short** for requests with up to 272,000 input tokens ...
+    Above 272,000 input tokens, Long rates apply' -> 272000. The two numbers of the second form must agree."""
     m = re.search(r"Short context:\s*(?:≤|<=|&le;)\s*([0-9][0-9,.]*\s*[KkMm]?)\s+input tokens", text)
+    if m is None:
+        plain = clean(text)
+        m = re.search(r"use Short for requests with up to ([0-9][0-9,.]*\s*[KkMm]?) input tokens", plain)
+        above = re.search(r"Above ([0-9][0-9,.]*\s*[KkMm]?) input tokens, Long rates apply", plain)
+        if m and (above is None or number(above.group(1)) != number(m.group(1))):
+            raise CollectError(f"openai: the short-context limit ({m.group(1)}) and where Long rates start "
+                               f"({above.group(1) if above else 'not stated'}) don't agree")
     value = number(m.group(1)) if m else None
     return int(value) if value is not None else None
 

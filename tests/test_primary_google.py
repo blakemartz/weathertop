@@ -172,9 +172,29 @@ def test_gemini_markdoc_scheduled_change(gemini_markdoc):
     assert {"gemini-4-carbon", "gemini-4-argon", "gemini-3.8-flash", "gemini-3.6-flash"} <= changing
 
 
+@pytest.fixture(scope="module")
+def gemini_html_tables():
+    return parse_gemini_api(fixture("gemini-api-pricing-2026-12-17.md"))
+
+
+def test_gemini_markdown_with_html_tables(gemini_html_tables):
+    """aistudio.google.com's markdown with raw HTML tables, each after a bare tier label ("Standard", "Batch")."""
+    models = by_id(gemini_html_tables.models)
+    assert len(models) == 39
+    carbon = models["gemini-4-carbon"]
+    assert carbon.name == "Gemini 4 Carbon"  # the heading's {#id} anchor is dropped
+    assert carbon.prices_at(TODAY)["input_mtok"] == Price(D("4.00"))
+    assert carbon.prices_at(TODAY, BATCH)["input_mtok"] == Price(D("2.00"))
+    assert carbon.prices_at(TODAY, {"service_tier": "priority"})["input_mtok"] == Price(D("7.20"))
+    assert models["gemini-3.5-flash-lite"].prices_at(TODAY)["cache_storage_mtok_hours"] == Price(D("1.00"))
+    assert any(w.startswith("Gemini API: skipped tiers") and "Contributor" in w for w in gemini_html_tables.warnings)
+
+
 def test_gemini_layout_change_raises():
     with pytest.raises(CollectError, match="Paid Tier"):
         parse_gemini_api(b"# Pricing\n\n## Gemini 9\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+    with pytest.raises(CollectError, match="no </table>"):
+        parse_gemini_api(b"# Pricing\n\n## Gemini 9\n\nStandard\n\n<table>\n<tr>\n<th>\n\nPaid Tier\n")
 
 
 # ---- Vertex: Google models ------------------------------------------------------------------------------

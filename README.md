@@ -129,7 +129,8 @@ curl -s localhost:8090/v1/estimates -H 'content-type: application/json' -d '{"it
   - `{"processing": "batch"}`
   - `{"service_tier": "flex" | "fast" | "ultrafast" | "priority"}`
   - `{"speed": "fast"}` (Anthropic fast mode)
-  - `{"region": "regional"}` (Vertex non-global endpoints, Anthropic US-only inference, xAI's US endpoint)
+  - `{"region": "regional"}` (Vertex non-global endpoints, Anthropic US-only inference, xAI's US endpoint,
+    TypeSafe's US-only endpoint)
   - `{"plan": "enterprise"}` (Devin)
 
   Keys combine.
